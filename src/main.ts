@@ -9,7 +9,7 @@ import type { ObjectKind } from './core/world';
 import { fullscreenState, toggleFullscreen } from './engine/fullscreen';
 import { Input, type InputFrame, type Point } from './engine/input';
 import { FixedStepper, startLoop } from './engine/loop';
-import { setMuted, sounds, unlockAudio } from './engine/audio';
+import { playWhenReady, setMuted, sounds, unlockAudio } from './engine/audio';
 import { loadMuted, loadProgress, saveMuted, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
@@ -68,7 +68,13 @@ const game: Game = (() => {
 
 setMuted(game.muted);
 
+/** The pigeon coos, never quite the same, at the start of each run. */
+function warble(): void {
+  playWhenReady(() => sounds.warble(fxRng.range(0.88, 1.12)));
+}
+
 function newRun(): void {
+  warble();
   game.run = createRun(game.progress, tuning, newSeed());
   game.cam = createCamera();
   game.fx = createFx();
@@ -240,7 +246,7 @@ function step(dt: number, frame: InputFrame): void {
   if (game.title) {
     if (f.taps.some((p) => !onFullscreenButton(p)) || f.keys.has('Space') || f.keys.has('Enter')) {
       game.title = false;
-      sounds.squawk(1);
+      warble();
     }
     return;
   }

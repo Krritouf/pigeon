@@ -7,12 +7,19 @@ let out: AudioNode | null = null;
 let ctx: AudioContext | null = null;
 let hiss: AudioBuffer | null = null;
 let muted = false;
+/** A sound waiting for the audio to be running. */
+let pending: (() => void) | null = null;
 
 /** Call on every press: starts the audio, or wakes it up after the phone put it to sleep. */
 export function unlockAudio(): void {
   try {
     if (!ctx) {
       ctx = new AudioContext();
+      ctx.onstatechange = () => {
+        if (ctx?.state !== 'running') return;
+        pending?.();
+        pending = null;
+      };
       const volume = ctx.createGain();
       volume.gain.value = 1.3;
       // Several sounds often land together: this limits the loud peaks, which would crackle.
@@ -29,6 +36,12 @@ export function unlockAudio(): void {
   } catch {
     // no audio on this device: the game goes on silently
   }
+}
+
+/** Plays now or, at the very first press, as soon as the audio has started (a touch must be lifted). */
+export function playWhenReady(play: () => void): void {
+  if (ctx && ctx.state !== 'running') pending = play;
+  else play();
 }
 
 export function setMuted(m: boolean): void {
@@ -86,6 +99,81 @@ function fade(c: AudioContext, to: AudioNode, t: number, dur: number, vol: numbe
   g.connect(to);
   return g;
 }
+
+/** One "rou": when it starts (s), how long it lasts, and its pitch (Hz) at the start, middle and end. */
+interface Rou {
+  readonly at: number;
+  readonly dur: number;
+  readonly pitch: readonly [number, number, number];
+  /** How deeply the R rolls, 0 to 1. */
+  readonly roll: number;
+  readonly vol: number;
+}
+
+/** Against the other sounds: it comes back at every run, so it stays in the background. */
+const COO_VOLUME = 0.45;
+
+/** The pigeon's cooing: a round, breathy note whose loudness rolls, muffled by the throat. */
+function coo(rous: readonly Rou[], tune = 1): void {
+  if (!ctx || !out || muted || ctx.state !== 'running') return;
+  const throat = ctx.createBiquadFilter();
+  throat.frequency.value = 1100;
+  throat.Q.value = 0.8;
+  throat.connect(out);
+  const timbre = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.42, 0.16, 0.06]));
+  for (const { at, dur, pitch, roll, vol: loudness } of rous) {
+    const vol = loudness * COO_VOLUME;
+    const t = ctx.currentTime + at;
+    const [low, peak, end] = pitch.map((f) => f * tune) as [number, number, number];
+    const voice = ctx.createOscillator();
+    voice.setPeriodicWave(timbre);
+    voice.frequency.setValueAtTime(low, t);
+    voice.frequency.linearRampToValueAtTime(peak, t + dur * 0.45);
+    voice.frequency.linearRampToValueAtTime(end, t + dur);
+
+    // the breath follows the note, an octave above
+    const breath = ctx.createBufferSource();
+    const band = ctx.createBiquadFilter();
+    const breathVol = ctx.createGain();
+    breath.buffer = hiss;
+    breath.loop = true;
+    band.type = 'bandpass';
+    band.frequency.value = peak * 2;
+    band.Q.value = 1.2;
+    breathVol.gain.value = 0.22;
+    breath.connect(band).connect(breathVol);
+
+    // the rolled R: the loudness flutters, a little slower towards the end
+    const rolled = ctx.createGain();
+    const flutter = ctx.createOscillator();
+    const depth = ctx.createGain();
+    rolled.gain.value = 1 - roll / 2;
+    depth.gain.value = roll / 2;
+    flutter.frequency.setValueAtTime(26, t);
+    flutter.frequency.linearRampToValueAtTime(19, t + dur);
+    flutter.connect(depth).connect(rolled.gain);
+
+    // swells, then dies away softly
+    const swell = ctx.createGain();
+    swell.gain.setValueAtTime(0, t);
+    swell.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+    swell.gain.linearRampToValueAtTime(vol * 0.8, t + dur * 0.65);
+    swell.gain.linearRampToValueAtTime(0, t + dur);
+    voice.connect(rolled);
+    breathVol.connect(rolled);
+    rolled.connect(swell).connect(throat);
+    for (const node of [voice, breath, flutter]) {
+      node.start(t);
+      node.stop(t + dur);
+    }
+  }
+}
+
+/** The show-off: two long rolls that puff up. */
+const WARBLE: readonly Rou[] = [
+  { at: 0, dur: 0.75, pitch: [260, 400, 300], roll: 1, vol: 0.38 },
+  { at: 0.8, dur: 0.95, pitch: [280, 480, 290], roll: 1, vol: 0.42 },
+];
 
 const melody = (notes: readonly number[], gap: number, dur: number, vol: number): void =>
   notes.forEach((f, i) => tone(f, f, dur, { vol, delay: i * gap }));
@@ -150,11 +238,14 @@ export const sounds = {
     tone(760 * pitch, 520 * pitch, 0.13, { type: 'sawtooth', vol: 0.15, wobble: 90 });
     tone(840 * pitch, 330 * pitch, 0.3, { type: 'sawtooth', vol: 0.15, wobble: 70, delay: 0.12 });
   },
+  /** Smug, as a run starts; the pitch is around 1. */
+  warble: (pitch: number): void => coo(WARBLE, pitch),
   /** A sorry "rrrou-rou" once he lies on the ground. */
-  coo(): void {
-    tone(360, 430, 0.28, { vol: 0.35, wobble: 35 });
-    tone(410, 270, 0.5, { vol: 0.35, wobble: 35, delay: 0.3 });
-  },
+  coo: (): void =>
+    coo([
+      { at: 0, dur: 0.35, pitch: [340, 370, 340], roll: 0.8, vol: 0.34 },
+      { at: 0.4, dur: 0.75, pitch: [350, 330, 210], roll: 0.9, vol: 0.36 },
+    ]),
   perfect: (): void => melody([784, 988, 1175], 0.07, 0.2, 0.2),
   /** A landing, louder with the strength from 0 to 1. */
   thud(strength: number): void {
