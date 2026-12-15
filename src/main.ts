@@ -10,6 +10,7 @@ import { FixedStepper, startLoop } from './engine/loop';
 import { loadProgress, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
+import { PIGEON_CENTER } from './render/pigeon';
 import { createScreen, W } from './render/screen';
 
 const STEP = 1 / 60;
@@ -17,7 +18,7 @@ const STEP = 1 / 60;
 const END_CARD_LOCK = 0.6;
 /** Degrees per second the arrow keys turn the aim. */
 const KEY_AIM_SPEED = 60;
-const OUCH = ['AÏE !', 'OUILLE !', 'MON DOS !', 'OUCH !', 'MAMAN !', 'PAS LA TÊTE !', 'MES DENTS !'];
+const OUCH = ['AÏE !', 'OUILLE !', 'MON DOS !', 'OUCH !', 'MAMAN !', 'PAS LA TÊTE !', 'MES PLUMES !'];
 
 const params = new URLSearchParams(location.search);
 const tuning: Tuning = DEFAULT_TUNING;
@@ -69,7 +70,7 @@ function toRunInput(f: InputFrame, run: Run): RunInput {
   let aimAngle: number | null = null;
   if (f.pointerHeld) {
     const [sx, sy] = worldToScreen(game.cam, run.body.x, run.body.y);
-    aimAngle = aimAngleTowards(sx, sy - 24, f.pointerHeld.x, f.pointerHeld.y, run.angle);
+    aimAngle = aimAngleTowards(sx, sy - PIGEON_CENTER, f.pointerHeld.x, f.pointerHeld.y, run.angle);
   } else if (f.held.has('ArrowUp') || f.held.has('ArrowDown')) {
     aimAngle = run.angle + (f.held.has('ArrowUp') ? 1 : -1) * KEY_AIM_SPEED * STEP;
   }
@@ -80,6 +81,7 @@ function onEvent(e: RunEvent): void {
   const fx = game.fx;
   switch (e.type) {
     case 'launch':
+      fx.hitT = 0;
       fx.bubble = { text: 'WAAAAH !', t: 1.1 };
       if (e.perfect) fx.banner = { text: 'PARFAIT !', t: 1.2 };
       break;

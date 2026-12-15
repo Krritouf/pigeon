@@ -1,8 +1,8 @@
-/** Closer than this (in screen pixels), the finger is too near the stuntman to give a direction. */
+/** Closer than this (in screen pixels), the finger is too near the pigeon to give a direction. */
 export const AIM_DEAD_ZONE = 24;
 
 /**
- * The angle (degrees, 0 = forwards, 90 = straight up) of the line from the stuntman to the finger,
+ * The angle (degrees, 0 = forwards, 90 = straight up) of the line from the pigeon to the finger,
  * both in screen coordinates (y grows downwards). Returns `current` when the finger is too close.
  * The run clamps the result to the allowed range.
  */

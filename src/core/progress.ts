@@ -7,7 +7,7 @@ export interface Progress {
   readonly money: number;
   readonly record: number;
   readonly runs: number;
-  /** Hard landings so far: the stuntman's bump grows with them. */
+  /** Hard landings so far: the pigeon's bump grows with them. */
   readonly bumps: number;
   readonly launcher: LauncherId;
   readonly finished: boolean;

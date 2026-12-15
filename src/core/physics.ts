@@ -1,7 +1,7 @@
 import { clamp } from './math';
 import type { Tuning } from './tuning';
 
-/** The stuntman as a point: metres, metres per second. x forwards, y up, the ground at y = 0. */
+/** The pigeon as a point: metres, metres per second. x forwards, y up, the ground at y = 0. */
 export interface Body {
   x: number;
   y: number;

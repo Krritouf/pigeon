@@ -9,13 +9,13 @@ français.
 style choisi, sinon les images ne se ressembleront pas entre elles.
 
 **Le bloc de style.** Une fois le style choisi, colle ce bloc à la fin de chaque prompt. C'est lui
-qui garde toutes les images cohérentes. Le style C (papier découpé) a été retenu et le bloc est
-déjà intégré aux prompts des étapes 2 à 6.
+qui garde toutes les images cohérentes. Le style retenu est un cartoon lisse et soigné (proche de la piste B), et le bloc
+est déjà intégré aux prompts des étapes 2 à 6.
 
 **Selon le générateur :**
 - **Midjourney :** ajoute `--ar` (le format est indiqué pour chaque prompt) et `--style raw`. Dès
   que tu as une image de référence qui te plaît, garde le même style avec `--sref <lien de
-  l'image>`, et le même personnage avec `--cref <lien du cascadeur>` (ou `--oref` selon ta
+  l'image>`, et le même personnage avec `--cref <lien du pigeon>` (ou `--oref` selon ta
   version).
 - **ChatGPT, DALL·E ou GPT-image :** ils savent faire un fond transparent. Remplace « plain flat
   white background » par « transparent background ». Pour enchaîner, donne-lui l'image retenue en
@@ -27,7 +27,7 @@ déjà intégré aux prompts des étapes 2 à 6.
 puisse les détourer. Pas d'ombre au sol, pas de texte.
 
 **Où les déposer.** Mets-les dans `design/art/brut/`, avec des noms parlants
-(`style-A-1.png`, `cascadeur-face-2.png`…). Garde aussi le prompt exact et le générateur utilisé
+(`style-A-1.png`, `pigeon-fiche-2.png`…). Garde aussi le prompt exact et le générateur utilisé
 pour chacune : ça servira pour refaire ou retoucher une image, et pour la licence.
 
 **Une contrainte :** le jeu se joue sur téléphone, donc tout doit rester lisible en petit. Il faut
@@ -36,6 +36,9 @@ des silhouettes franches, des contours épais et peu de petits détails.
 ---
 
 ## Étape 1 : choisir le style (3 directions à comparer)
+
+*Étape terminée : le style C (papier découpé) avait été retenu, puis abandonné pour un cartoon
+lisse, proche de la piste B. Elle a été faite avec le cascadeur, remplacé depuis par le pigeon.*
 
 Le même sujet dans trois styles. Génère 2 ou 3 images pour chacun, puis on compare.
 
@@ -84,50 +87,41 @@ Quand tu me montres les résultats, dis-moi aussi ce qui te plaît ou te dépla�
 
 ---
 
-## Étape 2 : le cascadeur (une fois le style choisi)
+## Étape 2 : le pigeon
 
-**Style retenu : C, papier découpé.** Le bloc de style est déjà intégré à tous les prompts
+**Le personnage :** le corps tout rond du Goinfre, avec l'attitude, la casquette et la chaîne du
+Caïd (voir `design/art/esquisses-pigeon.svg`). Il remplace le cascadeur.
+
+**Style retenu : cartoon lisse et soigné.** Le bloc de style est déjà intégré à tous les prompts
 ci-dessous, tu peux les copier tels quels :
 
 ```
-Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes
-with subtle drop shadows between layers, warm sunny palette, whimsical children's book
-illustration feel, bold simple shapes readable at small size
+Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size.
 ```
 
-J'ai ajouté « bold simple shapes readable at small size » à la piste C d'origine, pour que ça
-reste lisible sur téléphone.
+**Ne joins pas les anciennes images du cascadeur ni les esquisses comme référence de style :** elles
+ramèneraient le papier découpé.
 
-**Attention au fond blanc :** le casque et les gants sont en papier blanc, ils risquent de se
-confondre avec le fond. Avec ChatGPT, demande un fond transparent. Ailleurs, si les bords
-blancs se perdent, remplace « plain flat white background » par « plain flat light blue
-background ».
+**Le fond :** demande un fond transparent si ton générateur sait le faire (ChatGPT). Sinon, garde
+le fond blanc. Évite le bleu clair, trop proche des plumes.
 
-**Garde la même référence :** dès que la fiche personnage (2.1) te plaît, utilise-la comme
-référence de style et de personnage pour toutes les images suivantes.
+**L'ordre à suivre :** génère 2.1 jusqu'à ce que le pigeon te plaise, puis joins cette image comme
+référence à tous les prompts suivants. Sans elle, il changera de tête à chaque image.
 
 ### 2.1 Fiche personnage (référence pour tout le reste)
 
 ```
-Character turnaround sheet of a cocky cartoon stuntman: front view, side view facing right,
-three-quarter view, full body, neutral standing pose with a confident grin. Red jumpsuit with a
-white chest stripe and a star belt buckle, white open-face helmet with a red stripe and a gold
-star, chin strap, white cartoon gloves, dark boots. Round, squashable body, short legs, expressive
-face. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, evenly spaced, no text, no ground shadow
+Character turnaround sheet of an extremely fat, ball-shaped city pigeon with a tough-guy attitude: perfectly round blue-grey body, big pale grey belly, small head, thick neck with an iridescent green and purple collar of feathers, dark slate wings with two black bars, short fan tail, short coral-red legs, small dark beak with a white bump on top, big round eyes with orange rings, heavy angry eyebrows. He wears a bright red baseball cap backwards and a chunky gold chain with a gold star pendant. Three views: front view, side view facing right, three-quarter view. Full body, neutral standing pose, chest puffed out, smug grin, convinced he owns the town square. Funny and arrogant, not cute, not scary. He has wings, no arms and no human hands. Very simple round silhouette that could bounce like a ball. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, evenly spaced, no text, no ground shadow
 ```
 Format : `--ar 16:9`
 
-Cette image sert ensuite de référence de personnage (`--cref` ou équivalent) pour tous les
-prompts suivants.
+**À vérifier avant de la retenir :** le corps est vraiment rond, la casquette est à l'envers, il n'a
+pas de mains, et les trois vues montrent le même pigeon.
 
 ### 2.2 Les expressions du visage
 
 ```
-Expression sheet of the same cartoon stuntman's head with his white star helmet, 9 expressions in
-a 3x3 grid: confident grin, terrified scream, dizzy with spiral eyes, pain with clenched teeth and
-one eye shut, ecstatic joy, groaning with a bump on the head, smug wink, surprised gasp, knocked
-out with tongue out. Side view facing right for all. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, no
-text
+Expression sheet of the same fat pigeon's head and neck, with his backwards red cap and green and purple neck feathers, 9 expressions in a 3x3 grid: smug arrogant smirk, terrified scream with beak wide open, dizzy with spiral eyes, pain with clenched beak and one eye shut, ecstatic joy, groaning with a big bump pushing up the cap, sly wink, stupid blank stare with eyes pointing in different directions, knocked out with X eyes and tongue hanging out. Side view facing right for all, same size and same position in each cell. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text
 ```
 Format : `--ar 1:1`
 
@@ -137,42 +131,36 @@ Format : `--ar 1:1`
 
 | Nom du fichier | Pose |
 |---|---|
-| `cascadeur-attente` | `standing on a small orange tee, chest puffed out, thumbs up, side view facing right` |
-| `cascadeur-vol-monte` | `flying upward, body stretched long, arms trailing behind, screaming with joy, side view facing right` |
-| `cascadeur-vol-descend` | `falling down, arms and legs flailing wildly, terrified face, side view facing right` |
-| `cascadeur-impact` | `squashed flat like a pancake against the ground on impact, eyes popping, stars around the head` |
-| `cascadeur-rebond` | `bouncing back up off the ground, body stretched vertically, dizzy face, small bandage on the cheek` |
-| `cascadeur-glisse` | `sliding on his belly across the grass, face in the dirt, legs in the air` |
-| `cascadeur-ko` | `lying on his back after landing, dizzy stars circling the head, bump on the helmet, but giving a weak thumbs up` |
-| `cascadeur-plane` | `gliding under a small red and white striped parachute-glider, relieved smile, side view facing right` |
-| `cascadeur-confettis` | `firing a confetti cannon backward to boost forward, confetti burst behind him, excited face` |
+| `pigeon-attente` | `standing with chest puffed out and a bread crumb in his beak, looking down on everyone` |
+| `pigeon-frappe` | `just hit from behind, body bent by the blow, eyes popping out, beak wide open, cap flying off, a few loose feathers` |
+| `pigeon-vol-monte` | `shooting upward, round body stretched into an egg shape, wings pressed back, screaming with joy` |
+| `pigeon-vol-descend` | `falling down, flapping his tiny wings in total panic, terrified face, legs kicking` |
+| `pigeon-impact` | `squashed flat like a pancake against the ground on impact, eyes popping, stars around the head, feathers bursting out` |
+| `pigeon-rebond` | `bouncing back up off the ground, body stretched vertically, dizzy face, small bandage on the cheek` |
+| `pigeon-glisse` | `sliding on his big belly across the ground, beak first, legs in the air` |
+| `pigeon-ko` | `lying on his back after landing, legs straight up, dizzy stars circling the head, cap over one eye, offended look` |
+| `pigeon-plane` | `hanging under a small red and white striped parachute-glider, relieved smug smile` |
+| `pigeon-confettis` | `boosted forward by a confetti cannon strapped to his back, confetti burst behind him, excited face` |
 
 Gabarit à utiliser pour chaque pose :
 ```
-The same cartoon stuntman (red jumpsuit, white star helmet, white gloves), [POSE]. Full body,
-clear readable silhouette for a small phone screen. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, no
-text, no ground shadow
+The same fat round pigeon (blue-grey body, green and purple neck, backwards red cap, gold chain with a star), [POSE]. Side view facing right, full body, slapstick cartoon, no blood. He has wings, no arms and no human hands. Clear readable silhouette for a small phone screen. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no ground shadow
 ```
 Format : `--ar 1:1`
 
-### 2.4 Le cascadeur en pièces détachées (pour l'animer)
+### 2.4 Le pigeon en pièces détachées (pour l'animer)
 
 C'est l'image la plus importante pour l'intégration : chaque morceau sera animé séparément
-(écrasement, membres élastiques, grimaces). Les générateurs ont souvent du mal avec ce genre de
+(écrasement, battements d'ailes, grimaces). Les générateurs ont souvent du mal avec ce genre de
 demande, donc fais plusieurs essais.
 
 ```
-Game sprite sheet of the same cartoon stuntman split into separate body parts for 2D skeletal
-animation, laid out flat and spaced apart, not overlapping: head with helmet (side view facing
-right), torso, upper arm, forearm, gloved hand open, gloved hand fist, thigh, lower leg, boot,
-and 4 alternative mouths and 4 alternative eyes. Each part complete with rounded joint ends.
-Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, no text, no shadows
+Game sprite sheet of the same fat pigeon split into separate body parts for 2D skeletal animation, side view facing right, laid out flat and spaced apart, not overlapping: round body without head, wings or legs; bald head without cap, eyes or beak; green and purple neck collar; folded wing; spread wing; fan tail; one leg with foot; backwards red cap; gold chain with star pendant; closed beak; wide open beak; 4 alternative pairs of eyes (angry, terrified, spiral, X); 3 loose feathers. Each part complete, with rounded joint ends. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no shadows around the parts
 ```
 Format : `--ar 1:1`
 
 Si le résultat est inutilisable, pas grave : je peux découper les poses de l'étape 2.3, ou
-redessiner les membres en vectoriel par-dessus. Avec le style rubber-hose, les membres sont de
-simples tubes, faciles à faire en code.
+redessiner les morceaux en vectoriel par-dessus.
 
 ---
 
@@ -183,11 +171,11 @@ simples tubes, faciles à faire en code.
 ```
 Side view facing right of a stocky cartoon baseball batter in a blue cap and striped shirt,
 holding a wooden baseball bat over his shoulder, ready to swing, determined grin. Full body.
-Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, no text, no ground shadow
+Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no ground shadow
 ```
 ```
 Side view facing right of a thin cartoon golfer in a flat cap and a diamond-pattern sweater,
-holding a long golf club in a backswing pose, focused face. Full body. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white
+holding a long golf club in a backswing pose, focused face. Full body. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white
 background, no text, no ground shadow
 ```
 Format : `--ar 1:1`. Pour chacun, fais aussi la version « coup porté » (`follow-through pose
@@ -199,7 +187,7 @@ Ce sont des pistes, on n'a pas encore fixé la liste. Un prompt par objet :
 
 ```
 A [OBJET] as a game item icon, side view, chunky exaggerated proportions, readable at small
-size. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background, no text
+size. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text
 ```
 Format : `--ar 1:1`. Pistes pour `[OBJET]` :
 - `wooden baseball bat`
@@ -214,7 +202,7 @@ Format : `--ar 1:1`. Pistes pour `[OBJET]` :
 
 ## Étape 4 : le décor
 
-Les couches de décor doivent pouvoir se répéter à l'horizontale (le cascadeur va jusqu'à 5 km).
+Les couches de décor doivent pouvoir se répéter à l'horizontale (le pigeon va jusqu'à 5 km).
 Les générateurs gèrent mal les raccords : je m'occuperai de les raccorder, ou je les dessinerai
 en code d'après tes images.
 
@@ -224,7 +212,7 @@ en code d'après tes images.
 Wide side-scrolling game background, sunny countryside with rolling green hills, a dirt road,
 wooden fences, distant trees, fluffy clouds, a funfair with a big wheel and striped tents far on
 the horizon. Pale blue sky. Layered for parallax: far hills desaturated, near grass bright
-apple green. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size, softer and less saturated than the characters so they stand out. No
+apple green. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size, softer and less saturated than the characters so they stand out. No
 characters, no text
 ```
 Format : `--ar 21:9`
@@ -238,7 +226,7 @@ Reprends le prompt 4.1 en remplaçant « Pale blue sky » par
 
 ```
 Side view of a colorful funfair entrance: a big arch with light bulbs and an empty banner, a
-Ferris wheel, striped circus tents, bunting flags, balloons. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white
+Ferris wheel, striped circus tents, bunting flags, balloons. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white
 background, no text, no characters
 ```
 Format : `--ar 16:9`
@@ -246,7 +234,7 @@ Format : `--ar 16:9`
 ### 4.4 Panneau de distance
 
 ```
-A rustic wooden signpost with a blank rectangular board, side view, cartoon. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat
+A rustic wooden signpost with a blank rectangular board, side view, cartoon. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat
 white background, no text
 ```
 Format : `--ar 1:1`
@@ -257,7 +245,7 @@ Format : `--ar 1:1`
 
 Un prompt par objet, avec le gabarit :
 ```
-A cartoon [OBJET] as a 2D game object, side view, chunky and readable at small size. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size.
+A cartoon [OBJET] as a 2D game object, side view, chunky and readable at small size. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size.
 Plain flat white background, no text, no ground shadow
 ```
 Format : `--ar 1:1`
@@ -278,7 +266,7 @@ Format : `--ar 1:1`
 ```
 Set of 6 game shop icons in a row, same size, each on a round badge: a muscular flexed arm, a
 confetti blaster gun, a helmet with a spring on top, a red superhero-style cape, a horseshoe
-magnet attracting coins, a small striped parachute-glider. Cut-paper collage style, visible paper textures and slightly rough cut edges, layered flat shapes with subtle drop shadows between layers, warm sunny palette, whimsical children's book illustration feel, bold simple shapes readable at small size. Plain flat white background,
+magnet attracting coins, a small striped parachute-glider. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background,
 no text
 ```
 Format : `--ar 3:1`
@@ -287,6 +275,6 @@ Format : `--ar 3:1`
 
 ## Ensuite
 
-Style C choisi. Commence par la fiche personnage (2.1) et montre-la-moi avant d'enchaîner : c'est
+Style cartoon lisse choisi. Commence par la fiche personnage (2.1) et montre-la-moi avant d'enchaîner : c'est
 elle qui servira de référence pour tout le reste. Dépose les images dans `design/art/brut/` et
 je m'occupe du détourage, du découpage et de l'animation.

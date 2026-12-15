@@ -19,7 +19,7 @@ export interface Camera {
 
 export const createCamera = (): Camera => ({ x: 6, scale: REST_SCALE });
 
-/** Follows the stuntman and zooms out when he is high or fast. */
+/** Follows the pigeon and zooms out when he is high or fast. */
 export function followCamera(cam: Camera, b: Body, dt: number): void {
   const speed = Math.hypot(b.vx, b.vy);
   const fitHeight = (GROUND_Y - 140) / (b.y + 8);

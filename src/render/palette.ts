@@ -1,4 +1,4 @@
-/** Colours from the game brief: pale sky turning orange, apple-green grass, mustard money, cherry stuntman. */
+/** Colours from the game brief: pale sky turning orange, apple-green grass, mustard money, cherry red. */
 export const C = {
   ink: '#1b1626',
   skyTop: '#8fcbea',
@@ -18,7 +18,6 @@ export const C = {
   cherry: '#e2283d',
   cherryDark: '#a91b2e',
   white: '#fbf8f1',
-  skin: '#f6c9a0',
   shadow: 'rgba(60, 30, 80, 0.25)',
 } as const;
 

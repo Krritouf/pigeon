@@ -25,7 +25,7 @@ export const DEFAULT_TUNING = {
   sweetSpot: 0.9, // gauge share above which the hit is PARFAIT
   perfectBonus: 1.08, // speed multiplier on a PARFAIT
   powerFloor: 0.35, // share of the speed an empty gauge still gives
-  swingDelay: 0.14, // s between letting go and the stuntman leaving
+  swingDelay: 0.14, // s between letting go and the pigeon leaving
   golfUnlock: 300, // record (m) that unlocks the golf club
 
   // Goal

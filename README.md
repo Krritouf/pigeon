@@ -1,7 +1,7 @@
 # Casse-Cou
 
-Un cascadeur casqué et trop sûr de lui se fait expédier à coups de batte, de club de golf ou
-de canon. Il rebondit, il gémit, il rapporte des sous, et on lui achète des gadgets pour qu'il
+Un gros pigeon arrogant, casquette à l'envers et chaîne en or, se fait expédier à coups de batte
+ou de club de golf. Il rebondit, il gémit, il rapporte des sous, et on lui achète des gadgets pour qu'il
 aille toujours plus loin. Objectif : la fête foraine, à 5 km.
 
 ## Où en est le jeu
@@ -37,7 +37,7 @@ npm run build      # version de production dans dist/
 |---------|------|
 | `src/core/` | La logique du jeu, sans DOM, sans dessin, sans son : réglages, lanceurs, physique, déroulé d'un essai, argent, marché, sauvegarde. Tout est testé. |
 | `src/engine/` | Ce qui touche au navigateur : boucle à pas fixe, clavier et tactile, stockage. |
-| `src/render/` | Le dessin sur Canvas 2D : écran 1280×720 mis à l'échelle, caméra, décor, cascadeur, interface. |
+| `src/render/` | Le dessin sur Canvas 2D : écran 1280×720 mis à l'échelle, caméra, décor, pigeon, interface. |
 | `src/main.ts` | Relie le tout : les entrées vont au cœur, les événements d'un essai deviennent des effets. |
 | `tests/` | Les tests Vitest. |
 
@@ -46,15 +46,16 @@ le navigateur, ce qui doit faciliter le passage à Android (Capacitor par exempl
 `engine/` et `render/` seraient concernés.
 
 **Le lancer (pensé pour le tactile) :** le joueur pose le doigt, la barre de force se met à monter
-et descendre ; il vise en déplaçant le doigt (la flèche part du cascadeur et pointe vers le
+et descendre ; il vise en déplaçant le doigt (la flèche part du pigeon et pointe vers le
 doigt, entre 10° et 75°) ; en relâchant, le coup part avec la force où se trouve la barre. Une
 touche trop brève ne lance rien. Sur ordinateur : la souris fait pareil, ou Espace maintenu avec
 les flèches haut et bas pour viser. Le canon du prototype est retiré : il reste la batte et le
 club de golf (débloqué à 300 m), en attendant les lanceurs à acheter au marché.
 
 **Déjà en place :** la batte et le club de golf, le vol, les rebonds, les tirs de confettis, le
-planeur, la fin d'essai avec gains et sauvegarde. Le cascadeur et les lanceurs sont des formes
-provisoires.
+planeur, la fin d'essai avec gains et sauvegarde. Le pigeon a ses images, dans `src/assets/` ;
+`python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
+`design/art/brut/`. Les lanceurs et le décor sont encore des formes provisoires.
 
 **Pas encore repris du prototype :** le marché (la logique d'achat existe, l'écran non), les
 objets au sol, les pièces, les sons, l'écran titre, la fête foraine dessinée.

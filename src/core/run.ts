@@ -6,7 +6,7 @@ import { isUnlocked, type Progress } from './progress';
 import type { Tuning } from './tuning';
 
 /**
- * One try, from aiming to the stuntman stopping. Pure game logic: no drawing, no sound, no DOM.
+ * One try, from aiming to the pigeon stopping. Pure game logic: no drawing, no sound, no DOM.
  * The run reports what happened through events, and the shell turns them into sound and effects.
  */
 

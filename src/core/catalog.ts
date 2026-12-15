@@ -14,7 +14,7 @@ export const UPGRADES: readonly Upgrade[] = [
   { id: 'power', name: 'Gros bras', desc: '+vitesse au lancer', basePrice: (t) => t.powerPrice },
   { id: 'gun', name: 'Fusil à confettis', desc: '+1 tir en vol', basePrice: (t) => t.gunPrice },
   { id: 'helmet', name: 'Casque à ressort', desc: '+rebond au sol', basePrice: (t) => t.helmetPrice },
-  { id: 'cape', name: 'Cape de cascadeur', desc: "−frottement de l'air", basePrice: (t) => t.capePrice },
+  { id: 'cape', name: 'Cape de super-pigeon', desc: "−frottement de l'air", basePrice: (t) => t.capePrice },
   { id: 'magnet', name: 'Aimant à pièces', desc: '+portée des pièces', basePrice: (t) => t.magnetPrice },
   { id: 'glider', name: 'Parachute-planeur', desc: '+temps de vol plané', basePrice: (t) => t.gliderPrice },
 ];
