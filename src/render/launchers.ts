@@ -1,6 +1,7 @@
 import { LAUNCHERS, type LauncherId } from '../core/catalog';
 import type { Run } from '../core/run';
-import { H, W } from './screen';
+import type { Point } from '../engine/input';
+import { H, W, contains, type Rect } from './screen';
 
 /** Image pixels to screen pixels at rest zoom. */
 export const LAUNCHER_SCALE = 1 / 2;
@@ -49,16 +50,12 @@ const CELL_W = 128;
 const CELL_H = 80;
 const GAP = 8;
 
-/** Top left corner and size of the cell of the launcher number `i`. */
-export function launcherCell(i: number): { x: number; y: number; w: number; h: number } {
+/** The cell of the launcher number `i`. */
+export function launcherCell(i: number): Rect {
   const total = LAUNCHERS.length * (CELL_W + GAP) - GAP;
   return { x: (W - total) / 2 + i * (CELL_W + GAP), y: H - CELL_H - 2, w: CELL_W, h: CELL_H };
 }
 
-export function launcherAt(x: number, y: number): LauncherId | null {
-  const i = LAUNCHERS.findIndex((_, n) => {
-    const c = launcherCell(n);
-    return x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h;
-  });
-  return LAUNCHERS[i]?.id ?? null;
+export function launcherAt(p: Point): LauncherId | null {
+  return LAUNCHERS.find((_, i) => contains(launcherCell(i), p))?.id ?? null;
 }

@@ -1,7 +1,7 @@
-import { LAUNCHERS, launcher, type LauncherId } from './core/catalog';
+import { LAUNCHERS, UPGRADES, launcher, type LauncherId, type UpgradeId } from './core/catalog';
 import { clamp } from './core/math';
 import { aimAngleTowards } from './core/aim';
-import { applyRun, freshProgress, takeLauncher, type Progress } from './core/progress';
+import { applyRun, buy, freshProgress, priceOf, takeLauncher, type Progress } from './core/progress';
 import { createRng } from './core/rng';
 import { createRun, stepRun, type Run, type RunEvent, type RunInput } from './core/run';
 import { DEFAULT_TUNING, type Tuning } from './core/tuning';
@@ -11,8 +11,9 @@ import { loadProgress, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
 import { launcherAt } from './render/launchers';
+import { MARKET_BUTTON, PLAY_BUTTON, isComingSoon, upgradeAt } from './render/market';
 import { PIGEON_CENTER } from './render/pigeon';
-import { createScreen, W } from './render/screen';
+import { contains, createScreen, W } from './render/screen';
 
 const STEP = 1 / 60;
 /** Seconds the end card stays before a press can start the next run. */
@@ -37,11 +38,13 @@ interface Game {
    * started the run does not also start aiming.
    */
   armed: boolean;
+  /** The gadget market is open, between two runs. */
+  market: boolean;
 }
 
 const game: Game = (() => {
   const progress = params.get('fresh') === '1' ? freshProgress() : loadProgress();
-  return { progress, run: createRun(progress, tuning), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false };
+  return { progress, run: createRun(progress, tuning), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false };
 })();
 
 function newRun(): void {
@@ -50,6 +53,7 @@ function newRun(): void {
   game.fx = createFx();
   game.endT = 0;
   game.armed = false;
+  game.market = false;
 }
 
 function toRunInput(f: InputFrame, run: Run): RunInput {
@@ -114,6 +118,31 @@ function onEvent(e: RunEvent): void {
   }
 }
 
+function showMissing(price: number): void {
+  game.fx.banner = { text: `Il te manque ${price - game.progress.money} $`, t: 1.2 };
+}
+
+function buyUpgrade(id: UpgradeId): void {
+  if (isComingSoon(id)) return;
+  const out = buy(game.progress, id, tuning);
+  if (out.ok) {
+    game.progress = out.progress;
+    saveProgress(out.progress);
+  } else if (out.reason === 'too-poor') {
+    showMissing(priceOf(game.progress, id, tuning));
+  }
+}
+
+function stepMarket(f: InputFrame): void {
+  for (const p of f.taps) {
+    const id = upgradeAt(p);
+    if (id) buyUpgrade(id);
+  }
+  for (const [i, u] of UPGRADES.entries()) if (f.keys.has(`Digit${i + 1}`)) buyUpgrade(u.id);
+  // A new run, so that the gadgets just bought are loaded.
+  if (f.taps.some((p) => contains(PLAY_BUTTON, p)) || f.keys.has('Escape') || f.keys.has('KeyM')) newRun();
+}
+
 /** Takes the launcher, buying it if needed, and starts over with it. */
 function chooseLauncher(id: LauncherId): void {
   const next = takeLauncher(game.progress, id, tuning);
@@ -122,8 +151,7 @@ function chooseLauncher(id: LauncherId): void {
     saveProgress(next);
     newRun();
   } else {
-    const missing = Math.ceil(launcher(id).price(tuning) - game.progress.money);
-    game.fx.banner = { text: `Il te manque ${missing} $`, t: 1.2 };
+    showMissing(launcher(id).price(tuning));
     game.armed = false; // this touch must not start aiming
   }
 }
@@ -132,8 +160,19 @@ function step(dt: number, f: InputFrame): void {
   game.time += dt;
   const run = game.run;
 
+  if (game.market) {
+    stepMarket(f);
+    stepFx(game.fx, dt);
+    return;
+  }
+  const between = run.phase === 'end' || (run.phase === 'aim' && !run.holding);
+  if (between && (f.keys.has('KeyM') || f.taps.some((p) => contains(MARKET_BUTTON, p)))) {
+    game.market = true;
+    return;
+  }
+
   if (run.phase === 'aim' && !run.holding) {
-    const tapped = f.taps.map((p) => launcherAt(p.x, p.y)).find((id) => id !== null);
+    const tapped = f.taps.map(launcherAt).find((id) => id !== null);
     const id = tapped ?? LAUNCHERS.find((_, i) => f.keys.has(`Digit${i + 1}`))?.id;
     if (id) {
       chooseLauncher(id);

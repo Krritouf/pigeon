@@ -9,6 +9,8 @@ export const C = {
   cherry: '#e2283d',
   cherryDark: '#a91b2e',
   white: '#fbf8f1',
+  locked: '#b9b3c4',
+  veil: 'rgba(27, 22, 38, 0.72)',
   shadow: 'rgba(60, 30, 80, 0.25)',
 } as const;
 

@@ -5,7 +5,7 @@ Les tailles et les cadrages comptent : src/render/pigeon.ts et src/render/launch
 """
 from collections import deque
 from pathlib import Path
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ICI = Path(__file__).parent
 SORTIE = ICI.parent.parent / "src" / "assets"
@@ -45,6 +45,8 @@ OBJETS = [
     ("arrivee", "arrivee", 1, [(30, 30, 840, 580), (1365, 190, 1620, 480), (1940, 300, 2110, 560)]),
     ("Panneau de distance", "panneau", 0.22, []),
 ]
+# Les six médaillons de la planche d'icônes, de gauche à droite.
+ICONES = ["power", "gun", "helmet", "cape", "magnet", "glider"]
 ECHELLE = 0.3
 BLANC = 225  # au-dessus, un pixel relié au bord est du fond
 
@@ -119,6 +121,21 @@ def enregistrer(img, facteur, nom):
     img.resize(taille, Image.LANCZOS).save(SORTIE / f"{nom}.webp", quality=90)
 
 
+def icones():
+    """Découpe la planche en médaillons ronds (ils se touchent, donc on les sépare par leur cercle)."""
+    img = Image.open(ICI / "brut" / "Icônes du marché.png").convert("RGB")
+    noir = img.convert("L").point(lambda v: 255 if v < BLANC - 25 else 0)
+    x1, y1, x2, y2 = noir.getbbox()
+    d = y2 - y1
+    for i, id in enumerate(ICONES):
+        x = round(x1 + i * (x2 - x1 - d) / (len(ICONES) - 1))
+        rond = Image.new("L", (d, d), 0)
+        ImageDraw.Draw(rond).ellipse((2, 2, d - 3, d - 3), fill=255)
+        vue = img.crop((x, y1, x + d, y2))
+        vue.putalpha(rond)
+        enregistrer(vue, 220 / d, f"icone-{id}")
+
+
 if __name__ == "__main__":
     SORTIE.mkdir(exist_ok=True)
     for fichier, (id, *_) in LANCEURS.items():
@@ -130,6 +147,7 @@ if __name__ == "__main__":
         img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", 0.02, poches)
         vue = decouper(img, morceaux)
         enregistrer(vue.crop(vue.getchannel("A").getbbox()), facteur, nom)
+    icones()
     for pose, (facteur, part_min, poches) in POSES.items():
         img, morceaux = detourer(ICI / "brut" / f"pigeon-{pose}.png", part_min, poches)
         enregistrer(decouper(img, morceaux), ECHELLE * facteur, f"pigeon-{pose}")

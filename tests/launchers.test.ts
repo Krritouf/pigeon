@@ -10,9 +10,9 @@ describe('launcher choice', () => {
       expect(c.x).toBeGreaterThanOrEqual(0);
       expect(c.x + c.w).toBeLessThanOrEqual(W);
       expect(c.y + c.h).toBeLessThanOrEqual(H);
-      expect(launcherAt(c.x + c.w / 2, c.y + c.h / 2)).toBe(l.id);
+      expect(launcherAt({ x: c.x + c.w / 2, y: c.y + c.h / 2 })).toBe(l.id);
     }
-    expect(launcherAt(W / 2, H / 2)).toBeNull();
+    expect(launcherAt({ x: W / 2, y: H / 2 })).toBeNull();
   });
 });
 

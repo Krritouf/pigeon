@@ -1,15 +1,16 @@
-import { LAUNCHERS } from '../core/catalog';
+import { LAUNCHERS, UPGRADES } from '../core/catalog';
 import { clamp } from '../core/math';
-import { isOwned, type Progress } from '../core/progress';
+import { isOwned, priceOf, type Progress } from '../core/progress';
 import { gaugeNow, type Run } from '../core/run';
 import type { Tuning } from '../core/tuning';
 import { GROUNDS, backdropTiles } from './backdrop';
 import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
 import { loaded } from './images';
 import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
+import { MARKET_BUTTON, PLAY_BUTTON, isComingSoon, upgradeCard } from './market';
 import { C, mix } from './palette';
 import { PIGEON_CENTER, PIGEON_SCALE, POSES, headOf, pigeonPose } from './pigeon';
-import { H, W } from './screen';
+import { H, W, type Rect } from './screen';
 
 /** Short-lived presentation state driven by run events: squash, speech bubble, banner. */
 export interface Fx {
@@ -42,6 +43,8 @@ export interface View {
   readonly cam: Camera;
   readonly fx: Fx;
   readonly time: number;
+  /** The gadget market is open. */
+  readonly market: boolean;
 }
 
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
@@ -50,11 +53,20 @@ export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
   drawWorld(ctx, v);
   drawLauncher(ctx, v);
   drawPigeon(ctx, v);
-  drawHud(ctx, v);
+  if (v.market) {
+    drawMarket(ctx, v);
+  } else {
+    drawHud(ctx, v);
+    drawPhase(ctx, v);
+  }
+  if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
+}
+
+function drawPhase(ctx: CanvasRenderingContext2D, v: View): void {
   if (v.run.phase === 'aim' || v.run.phase === 'swing') drawAim(ctx, v);
   if (v.run.phase === 'aim') drawLauncherChoice(ctx, v);
   if (v.run.phase === 'end') drawEndCard(ctx, v);
-  if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
+  if (v.run.phase === 'aim' || v.run.phase === 'end') button(ctx, MARKET_BUTTON, 'Gadgets', 26, C.mustard);
 }
 
 // ---- World ---------------------------------------------------------------------------------
@@ -233,9 +245,14 @@ function drawHud(ctx: CanvasRenderingContext2D, v: View): void {
   text(ctx, `${dist} m`, W / 2, 50, 48, C.white, C.ink);
   text(ctx, `Record : ${Math.floor(v.progress.record)} m`, W / 2, 92, 20, C.white, C.ink);
   text(ctx, `${v.progress.money} $`, W - 30, 44, 30, C.mustard, C.ink, 'right');
-  if (v.run.phase === 'fly' && (v.progress.levels.gun > 0 || v.progress.levels.glider > 0)) {
-    text(ctx, `Confettis : ${v.run.charges}`, 30, 44, 22, C.white, C.ink, 'left');
-    text(ctx, `Planeur : ${v.run.glideFuel.toFixed(1)} s`, 30, 74, 22, C.white, C.ink, 'left');
+  if (v.run.phase !== 'fly') return;
+  if (v.progress.levels.glider > 0) {
+    text(ctx, `Planeur : ${v.run.glideFuel.toFixed(1)} s`, 30, 44, 22, C.white, C.ink, 'left');
+    text(ctx, 'maintiens à gauche', 30, 72, 16, C.white, C.ink, 'left');
+  }
+  if (v.progress.levels.gun > 0) {
+    text(ctx, `Confettis : ${v.run.charges}`, W - 30, 88, 22, C.white, C.ink, 'right');
+    text(ctx, 'touche à droite', W - 30, 116, 16, C.white, C.ink, 'right');
   }
 }
 
@@ -335,6 +352,44 @@ function drawEndCard(ctx: CanvasRenderingContext2D, v: View): void {
   if (v.time % 1.2 < 0.8) text(ctx, 'Touche ou Espace pour relancer', W / 2, H - 40, 22, C.white, C.ink);
 }
 
+function drawMarket(ctx: CanvasRenderingContext2D, v: View): void {
+  const { progress, tuning } = v;
+  ctx.fillStyle = C.veil;
+  ctx.fillRect(0, 0, W, H);
+  text(ctx, 'GADGETS', W / 2, 54, 48, C.white, C.ink);
+  text(ctx, `${progress.money} $`, W - 30, 54, 34, C.mustard, C.ink, 'right');
+
+  for (const [i, u] of UPGRADES.entries()) {
+    const c = upgradeCard(i);
+    const level = progress.levels[u.id];
+    const soon = isComingSoon(u.id);
+    const maxed = level >= tuning.maxLevel;
+    const price = priceOf(progress, u.id, tuning);
+    roundRect(ctx, c.x, c.y, c.w, c.h, 16);
+    ctx.fillStyle = C.white;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.ink;
+    ctx.stroke();
+    text(ctx, u.name, c.x + c.w / 2, c.y + 28, 24, C.ink, null);
+    const img = loaded(`icone-${u.id}`);
+    if (img) ctx.drawImage(img, c.x + 18, c.y + 50, 110, 110);
+    text(ctx, u.desc, c.x + 144, c.y + 84, 18, C.ink, null, 'left');
+    // one pip per level
+    for (let n = 0; n < tuning.maxLevel; n++) {
+      roundRect(ctx, c.x + 144 + n * 22, c.y + 108, 17, 24, 4);
+      ctx.fillStyle = n < level ? C.mustard : C.locked;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    const label = soon ? 'Bientôt' : maxed ? 'Niveau max' : `${price} $`;
+    const buyable = !soon && !maxed && progress.money >= price;
+    button(ctx, { x: c.x + 18, y: c.y + 172, w: c.w - 36, h: 48 }, label, 24, buyable ? C.mustard : C.locked);
+  }
+  button(ctx, PLAY_BUTTON, 'Jouer', 34, C.cherry);
+}
+
 // ---- Small helpers -------------------------------------------------------------------------
 
 function text(
@@ -370,6 +425,16 @@ function line(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number,
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
+}
+
+function button(ctx: CanvasRenderingContext2D, r: Rect, label: string, size: number, color: string): void {
+  roundRect(ctx, r.x, r.y, r.w, r.h, 14);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = C.ink;
+  ctx.stroke();
+  text(ctx, label, r.x + r.w / 2, r.y + r.h / 2, size, C.white, C.ink);
 }
 
 function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string): void {

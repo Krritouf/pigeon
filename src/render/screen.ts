@@ -4,6 +4,16 @@ import type { Point } from '../engine/input';
 export const W = 1280;
 export const H = 720;
 
+export interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+export const contains = (r: Rect, p: Point): boolean =>
+  p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+
 export interface Screen {
   readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
