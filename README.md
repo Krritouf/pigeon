@@ -54,6 +54,7 @@ les flèches haut et bas pour viser. Le canon du prototype est retiré.
 **Les lanceurs :** batteur, golfeur, mamie, joueuse de tennis, hercule, catapulte et grue, du moins
 fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les choisir et de les acheter
 (ou les touches 1 à 7). Puissances et prix sont dans `src/core/tuning.ts`.
+Chacun a sa particularité (tir plus haut, zone PARFAIT plus large…), décrite dans `src/core/catalog.ts`.
 
 **Les gadgets :** le bouton « Gadgets » (ou M), avant un lancer ou à la fin d'un essai, ouvre l'écran
 d'achat. Les touches 1 à 6 achètent, M ou Échap relance.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAUNCHERS } from '../src/core/catalog';
+import { LAUNCHERS, LAUNCHER_IDS, tunedFor, type LauncherId } from '../src/core/catalog';
 import { settleRun } from '../src/core/economy';
 import { tri } from '../src/core/math';
 import { flightMods, isAtRest, stepBody, type Body } from '../src/core/physics';
@@ -232,6 +232,50 @@ describe('a whole run', () => {
     expect(events.filter((e) => e.type === 'charge')).toHaveLength(2);
     expect(run.charges).toBe(0);
     expect(run.body.x).toBeGreaterThan(plain);
+  });
+});
+
+describe('launcher traits', () => {
+  /** The launcher in flight, just about to touch the ground. */
+  const landing = (id: LauncherId, bounces: number): Run => {
+    const p = withProgress({ owned: LAUNCHER_IDS, launcher: id });
+    const run = createRun(p, T, 1);
+    run.phase = 'fly';
+    run.bounces = bounces;
+    Object.assign(run.body, { x: 0, y: 0.01, vx: 40, vy: -20 });
+    stepRun(run, STEP, idle, p, T);
+    return run;
+  };
+
+  it('golf shoots higher and the crane flatter than the arrow', () => {
+    const slope = (id: LauncherId): number => {
+      const v = launchVelocity(id, 1, 45, 0, tunedFor(id, T));
+      return v.vy / v.vx;
+    };
+    expect(slope('golf')).toBeGreaterThan(slope('bat'));
+    expect(slope('crane')).toBeLessThan(slope('bat'));
+  });
+
+  it('granny has a wider PARFAIT zone', () => {
+    expect(launchVelocity('granny', 0.85, 45, 0, tunedFor('granny', T)).perfect).toBe(true);
+    expect(launchVelocity('bat', 0.85, 45, 0, tunedFor('bat', T)).perfect).toBe(false);
+  });
+
+  it('tennis bounces higher, but only the first time', () => {
+    expect(landing('tennis', 0).body.vy).toBeGreaterThan(landing('bat', 0).body.vy * 1.5);
+    expect(landing('tennis', 1).body.vy).toBeCloseTo(landing('bat', 1).body.vy);
+  });
+
+  it('the strongman has a faster gauge, during a real run too', () => {
+    const gauge = (id: LauncherId): number => {
+      const p = withProgress({ owned: LAUNCHER_IDS, launcher: id });
+      return playRun(p, 0.2).run.power;
+    };
+    expect(gauge('strongman')).toBeGreaterThan(gauge('bat') * 1.3);
+  });
+
+  it('the crane keeps more speed on a bounce', () => {
+    expect(landing('crane', 0).body.vx).toBeGreaterThan(landing('bat', 0).body.vx);
   });
 });
 

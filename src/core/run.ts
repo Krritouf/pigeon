@@ -1,4 +1,4 @@
-import { launcher, type LauncherId } from './catalog';
+import { launcher, tunedFor, type LauncherId } from './catalog';
 import { settleRun, type RunResult } from './economy';
 import { DEG, clamp, lerp, tri } from './math';
 import { flightMods, isAtRest, stepBody, type Body } from './physics';
@@ -118,10 +118,11 @@ export function launchVelocity(
   let speed = launcher(id).speed(t) * lerp(t.powerFloor, 1, power) * (1 + powerLevel * t.powerPer);
   if (perfect) speed *= t.perfectBonus;
   const a = angleDeg * DEG;
-  return { vx: speed * Math.cos(a), vy: speed * Math.sin(a), speed, perfect };
+  return { vx: speed * Math.cos(a), vy: speed * Math.sin(a) * t.loft, speed, perfect };
 }
 
-export function stepRun(r: Run, dt: number, input: RunInput, p: Progress, t: Tuning): RunEvent[] {
+export function stepRun(r: Run, dt: number, input: RunInput, p: Progress, base: Tuning): RunEvent[] {
+  const t = tunedFor(r.launcher, base);
   const events: RunEvent[] = [];
   r.time += dt;
   switch (r.phase) {
@@ -193,7 +194,8 @@ function stepFly(r: Run, dt: number, input: RunInput, p: Progress, t: Tuning, ev
   r.gliding = input.glide && r.glideFuel > 0 && b.vy < 0 && b.y > t.glideMinHeight;
   if (r.gliding) r.glideFuel = Math.max(0, r.glideFuel - dt);
 
-  const impact = stepBody(b, dt, t, flightMods(t, p.levels.cape, p.levels.helmet, r.gliding));
+  const bounceTuning = r.bounces === 0 ? { ...t, restitution: t.restitution + t.firstBounceBonus } : t;
+  const impact = stepBody(b, dt, t, flightMods(bounceTuning, p.levels.cape, p.levels.helmet, r.gliding));
   if (impact !== null) {
     r.bounces++;
     const hard = impact > t.hardImpact;

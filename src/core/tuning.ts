@@ -7,6 +7,7 @@ export const DEFAULT_TUNING = {
   gravity: 20, // m/s² downwards
   airDrag: 0.0009, // a = -k·v·|v|
   restitution: 0.42, // share of vertical speed kept on a bounce
+  firstBounceBonus: 0, // + restitution on the first bounce of a run
   groundKeep: 0.82, // share of forward speed kept on a bounce
   minBounce: 3, // m/s: slower impacts stop bouncing and slide
   slideFriction: 9, // m/s² while sliding
@@ -30,6 +31,7 @@ export const DEFAULT_TUNING = {
   sweetSpot: 0.9, // gauge share above which the hit is PARFAIT
   perfectBonus: 1.08, // speed multiplier on a PARFAIT
   powerFloor: 0.35, // share of the speed an empty gauge still gives
+  loft: 1, // vertical speed multiplier at the launch
   swingDelay: 0.14, // s between letting go and the pigeon leaving
   catapultSwing: 0.28, // s, the same for the catapult: its arm then moves about as fast as the flight that follows
 

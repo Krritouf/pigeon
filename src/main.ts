@@ -1,4 +1,4 @@
-import { LAUNCHERS, UPGRADES, launcher, type LauncherId, type UpgradeId } from './core/catalog';
+import { LAUNCHERS, UPGRADES, launcher, tunedFor, type LauncherId, type UpgradeId } from './core/catalog';
 import { clamp } from './core/math';
 import { aimAngleTowards } from './core/aim';
 import { applyRun, buy, freshProgress, priceOf, takeLauncher, type Progress } from './core/progress';
@@ -195,6 +195,7 @@ function chooseLauncher(id: LauncherId): void {
     newRun();
   } else {
     showMissing(launcher(id).price(tuning));
+    game.fx.peek = { id, t: 3 };
     game.armed = false; // this touch must not start aiming
   }
 }
@@ -281,7 +282,7 @@ startLoop(
   (dt) => step(dt, input.take()),
   () => {
     screen.begin();
-    drawFrame(screen.ctx, { ...game, tuning });
+    drawFrame(screen.ctx, { ...game, tuning: tunedFor(game.run.launcher, tuning) });
   },
 );
 

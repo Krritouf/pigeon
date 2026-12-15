@@ -1,4 +1,4 @@
-import { LAUNCHERS, UPGRADES } from '../core/catalog';
+import { LAUNCHERS, UPGRADES, launcher, type LauncherId } from '../core/catalog';
 import { clamp } from '../core/math';
 import { isOwned, priceOf, type Progress } from '../core/progress';
 import { gaugeNow, type Run } from '../core/run';
@@ -24,9 +24,11 @@ export interface Fx {
   dizzy: number;
   bubble: { text: string; t: number } | null;
   banner: { text: string; t: number } | null;
+  /** A launcher whose trait is shown for a while, though it is not the one in hand. */
+  peek: { id: LauncherId; t: number } | null;
 }
 
-export const createFx = (): Fx => ({ hitT: 9, chargeT: 9, squashT: 9, squashAmp: 0, dizzy: 0, bubble: null, banner: null });
+export const createFx = (): Fx => ({ hitT: 9, chargeT: 9, squashT: 9, squashAmp: 0, dizzy: 0, bubble: null, banner: null, peek: null });
 
 export function stepFx(fx: Fx, dt: number): void {
   fx.hitT += dt;
@@ -35,6 +37,7 @@ export function stepFx(fx: Fx, dt: number): void {
   fx.dizzy = Math.max(0, fx.dizzy - dt);
   if (fx.bubble && (fx.bubble.t -= dt) <= 0) fx.bubble = null;
   if (fx.banner && (fx.banner.t -= dt) <= 0) fx.banner = null;
+  if (fx.peek && (fx.peek.t -= dt) <= 0) fx.peek = null;
 }
 
 export interface View {
@@ -70,7 +73,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
     drawPhase(ctx, v);
   }
   drawSoundButton(ctx, v.muted);
-  if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
+  if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, v.run.phase === 'aim' && !v.market ? 262 : 200, 64, C.mustard, C.ink);
 }
 
 /** The pigeon flies along over the scenery, under the name of the game. */
@@ -389,6 +392,9 @@ function drawAim(ctx: CanvasRenderingContext2D, v: View): void {
 
   const hint = run.holding ? 'Vise avec ton doigt, relâche pour frapper !' : 'Pose ton doigt et vise !';
   text(ctx, hint, W / 2, 160, 28, C.white, C.ink);
+  // the launcher in hand, or the one too expensive that was just touched
+  const shown = launcher(v.fx.peek?.id ?? run.launcher);
+  text(ctx, `${shown.name} : ${shown.trait}`, W / 2, 198, 22, C.gold, C.bark);
 }
 
 /**
