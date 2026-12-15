@@ -8,7 +8,7 @@ import { GROUNDS, backdropTiles } from './backdrop';
 import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
 import { loaded } from './images';
 import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeCard } from './market';
+import { FULLSCREEN_BUTTON, MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeCard } from './market';
 import { C, mix } from './palette';
 import { PIGEON_CENTER, PIGEON_SCALE, POSES, headOf, pigeonPose } from './pigeon';
 import { H, W, type Rect } from './screen';
@@ -51,6 +51,8 @@ export interface View {
   readonly market: boolean;
   readonly title: boolean;
   readonly muted: boolean;
+  /** null where full screen does not exist. */
+  readonly fullscreen: boolean | null;
 }
 
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
@@ -58,6 +60,7 @@ const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
 export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
   if (v.title) {
     drawTitle(ctx, v);
+    if (v.fullscreen !== null) drawFullscreenButton(ctx, v.fullscreen);
     drawSoundButton(ctx, v.muted);
     return;
   }
@@ -127,6 +130,32 @@ function drawSoundButton(ctx: CanvasRenderingContext2D, muted: boolean): void {
       ctx.beginPath();
       ctx.arc(2, 0, r, -0.8, 0.8);
       ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** Four corners, pointing outwards to go full screen and inwards to leave it. */
+function drawFullscreenButton(ctx: CanvasRenderingContext2D, on: boolean): void {
+  const { x, y, w, h } = FULLSCREEN_BUTTON;
+  button(ctx, FULLSCREEN_BUTTON, '', 1, 'ui-bouton');
+  const tip = on ? 5 : 13; // the corner itself
+  const end = on ? 13 : 5; // the ends of its two arms
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [color, width] of [[C.bark, 9], [C.white, 4]] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sx * end, sy * tip);
+        ctx.lineTo(sx * tip, sy * tip);
+        ctx.lineTo(sx * tip, sy * end);
+        ctx.stroke();
+      }
     }
   }
   ctx.restore();

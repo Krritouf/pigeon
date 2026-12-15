@@ -6,14 +6,15 @@ import { createRng } from './core/rng';
 import { createRun, stepRun, type Run, type RunEvent, type RunInput } from './core/run';
 import { DEFAULT_TUNING, type Tuning } from './core/tuning';
 import type { ObjectKind } from './core/world';
-import { Input, type InputFrame } from './engine/input';
+import { fullscreenState, toggleFullscreen } from './engine/fullscreen';
+import { Input, type InputFrame, type Point } from './engine/input';
 import { FixedStepper, startLoop } from './engine/loop';
 import { setMuted, sounds, unlockAudio } from './engine/audio';
 import { loadMuted, loadProgress, saveMuted, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
 import { launcherAt } from './render/launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeAt } from './render/market';
+import { FULLSCREEN_BUTTON, MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeAt } from './render/market';
 import { PIGEON_CENTER } from './render/pigeon';
 import { contains, createScreen, W } from './render/screen';
 
@@ -211,6 +212,8 @@ function chooseLauncher(id: LauncherId): void {
   }
 }
 
+const onFullscreenButton = (p: Point): boolean => fullscreenState() !== null && contains(FULLSCREEN_BUTTON, p);
+
 function toggleSound(): void {
   game.muted = !game.muted;
   setMuted(game.muted);
@@ -235,7 +238,7 @@ function step(dt: number, frame: InputFrame): void {
   }
 
   if (game.title) {
-    if (f.taps.length > 0 || f.keys.has('Space') || f.keys.has('Enter')) {
+    if (f.taps.some((p) => !onFullscreenButton(p)) || f.keys.has('Space') || f.keys.has('Enter')) {
       game.title = false;
       sounds.squawk(1);
     }
@@ -286,6 +289,14 @@ const input = new Input(canvas, screen.toLogical);
 // A touch only counts as a press when it is lifted, a click or a key when it goes down.
 for (const type of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(type, unlockAudio);
 
+// Not read from the input frames: a browser only goes full screen from inside the event itself.
+canvas.addEventListener('click', (e) => {
+  if (game.title && onFullscreenButton(screen.toLogical(e.clientX, e.clientY))) void toggleFullscreen();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyF' && !e.repeat) void toggleFullscreen();
+});
+
 // Each step takes the presses made since the previous step: on a fast screen, a frame with no
 // step keeps them for the next one, and none is read twice.
 startLoop(
@@ -293,7 +304,7 @@ startLoop(
   (dt) => step(dt, input.take()),
   () => {
     screen.begin();
-    drawFrame(screen.ctx, { ...game, tuning: tunedFor(game.run.launcher, tuning) });
+    drawFrame(screen.ctx, { ...game, tuning: tunedFor(game.run.launcher, tuning), fullscreen: fullscreenState() });
   },
 );
 

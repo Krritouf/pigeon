@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LAUNCHERS, UPGRADES } from '../src/core/catalog';
-import { MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeAt, upgradeCard } from '../src/render/market';
+import { FULLSCREEN_BUTTON, MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeAt, upgradeCard } from '../src/render/market';
 import { launcherCell } from '../src/render/launchers';
 import { H, W, contains } from '../src/render/screen';
 
 describe('sound button', () => {
   it('covers no other button on any screen', () => {
-    const others = [MARKET_BUTTON, PLAY_BUTTON, ...UPGRADES.map((_, i) => upgradeCard(i)), ...LAUNCHERS.map((_, i) => launcherCell(i))];
+    const others = [FULLSCREEN_BUTTON, MARKET_BUTTON, PLAY_BUTTON, ...UPGRADES.map((_, i) => upgradeCard(i)), ...LAUNCHERS.map((_, i) => launcherCell(i))];
     const s = SOUND_BUTTON;
     for (const o of others) {
       expect(s.x >= o.x + o.w || s.x + s.w <= o.x || s.y >= o.y + o.h || s.y + s.h <= o.y).toBe(true);

@@ -76,7 +76,8 @@ planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs, les o
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
 `design/art/brut/`.
 
-**L'écran titre :** une touche, Espace ou Entrée lance la partie. Le jeu s'appelait « Casse-Cou » :
+**L'écran titre :** une touche, Espace ou Entrée lance la partie. Le bouton aux quatre
+coins (ou F, à tout moment) met en plein écran ; il est caché là où le navigateur ne le permet pas (iPhone). Le jeu s'appelait « Casse-Cou » :
 le dossier, le prototype et les clés de sauvegarde gardent ce nom.
 
 ## Le prototype en bref
