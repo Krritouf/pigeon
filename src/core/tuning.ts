@@ -17,6 +17,11 @@ export const DEFAULT_TUNING = {
   // Launchers: the finger aims (angle), the gauge runs while it is down, letting go sets the power
   batSpeed: 32, // m/s at a full gauge, before upgrades
   golfSpeed: 46,
+  grannySpeed: 54,
+  tennisSpeed: 62,
+  strongmanSpeed: 72,
+  catapultSpeed: 84,
+  craneSpeed: 98,
   gaugePeriod: 1.1, // s for the power gauge to go up and back
   angleMin: 10, // degrees
   angleMax: 75,
@@ -26,7 +31,6 @@ export const DEFAULT_TUNING = {
   perfectBonus: 1.08, // speed multiplier on a PARFAIT
   powerFloor: 0.35, // share of the speed an empty gauge still gives
   swingDelay: 0.14, // s between letting go and the pigeon leaving
-  golfUnlock: 300, // record (m) that unlocks the golf club
 
   // Goal
   finishDistance: 5000, // m to the funfair
@@ -42,6 +46,14 @@ export const DEFAULT_TUNING = {
   glideSink: 3, // m/s fall speed under the glider
   glideBoost: 2, // m/s² forwards while gliding
   glideMinHeight: 1.5, // m: no gliding below this
+
+  // Launcher prices: about five runs with the previous one
+  golfPrice: 150,
+  grannyPrice: 400,
+  tennisPrice: 700,
+  strongmanPrice: 1100,
+  catapultPrice: 1700,
+  cranePrice: 2500,
 
   // Market
   priceGrowth: 1.75, // price × this at each level

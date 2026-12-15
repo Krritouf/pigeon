@@ -1,7 +1,7 @@
-"""Détoure les poses du pigeon (fond blanc) et les réduit pour le jeu.
+"""Détoure le pigeon et les lanceurs (fond blanc) et les réduit pour le jeu.
 
 Usage : python design/art/detourer.py   (demande Pillow)
-Toutes les poses gardent la même échelle : src/render/pigeon.ts compte dessus.
+Les tailles et les cadrages comptent : src/render/pigeon.ts et src/render/launchers.ts s'appuient dessus.
 """
 from collections import deque
 from pathlib import Path
@@ -9,11 +9,39 @@ from PIL import Image, ImageFilter
 
 ICI = Path(__file__).parent
 SORTIE = ICI.parent.parent / "src" / "assets"
-# Pour chaque pose, un point dans chaque poche de fond enfermée par le dessin (pixels de l'original).
-POSES = {"attente": [], "frappe": [], "vol-monte": [], "vol-descend": [(508, 333)], "impact": [(163, 823), (175, 728), (1315, 655)]}
+# Pour chaque pose :
+# - un facteur de taille, car le générateur n'a pas dessiné le pigeon à la même taille partout ;
+# - la taille minimale d'un morceau isolé, en part du corps : en dessous, il est jeté (traits, étoiles) ;
+# - les poches de fond enfermées par le dessin, en pixels de l'original : un point dedans (x, y),
+#   ou un cadre (x1, y1, x2, y2) dont toutes les poches entières sont vidées.
+POSES = {
+    "attente": (1, 0.05, []),
+    "frappe": (1, 0.05, []),
+    "vol-monte": (1, 0.05, []),
+    "vol-descend": (1, 0.05, [(508, 333)]),
+    "impact": (1, 0.05, [(163, 823), (175, 728), (1315, 655)]),
+    "rebond": (1, 0.05, []),
+    "glisse": (0.87, 0.02, []),
+    "ko": (0.87, 0.05, []),
+    "plane": (1.2, 0.05, [(438, 612), (907, 521), (833, 503), (325, 533), (257, 556), (173, 565),
+                          (162, 435), (813, 677), (295, 731), (795, 776)]),
+    "confettis": (0.95, 0.0005, []),  # on garde les confettis
+}
+# Une image par lanceur, avec ses deux poses côte à côte : prêt à frapper, puis coup porté.
+LANCEURS = {
+    "batteur": ("bat", 0.5, []),
+    "golfeur": ("golf", 0.5, [(406, 85), (250, 228), (1556, 110), (1646, 163), (1509, 288)]),
+    "mamie": ("granny", 0.44, [(216, 257), (232, 394), (1713, 448)]),
+    "tennis": ("tennis", 0.5, [(30, 28, 285, 345), (1685, 22, 1965, 300), (315, 376), (350, 460, 425, 530),
+                               (600, 225, 655, 310), (1445, 90, 1490, 180)]),
+    # hercule.png retouché : dans la pose de gauche, la tête du maillet était dans le sens du manche.
+    "hercule-corrige": ("strongman", 0.54, [(260, 392)]),
+    "catapulte": ("catapult", 0.72, [(1496, 436), (699, 556), (1644, 551)]),
+    "grue": ("crane", 0.68, [(240, 138), (383, 263), (387, 383), (1581, 211), (1506, 275), (1743, 229),
+                             (1791, 312), (1812, 369)]),
+}
 ECHELLE = 0.3
 BLANC = 225  # au-dessus, un pixel relié au bord est du fond
-PART_MIN = 0.05  # un morceau isolé plus petit que cette part du corps est jeté (traits, plumes, étoiles)
 
 
 def region(ok, vu, depart, w, h):
@@ -34,33 +62,68 @@ def region(ok, vu, depart, w, h):
     return out
 
 
-def detourer(source, poches):
+def vider_cadre(clair, fond, cadre, w, h):
+    """Vide les poches entièrement comprises dans le cadre."""
+    x1, y1, x2, y2 = cadre
+    vu = bytearray(fond)
+    for i in (y * w + x for y in range(y1, y2) for x in range(x1, x2)):
+        if clair[i] and not vu[i]:
+            poche = region(clair, vu, [i], w, h)
+            if all(x1 <= j % w < x2 and y1 <= j // w < y2 for j in poche):
+                for j in poche:
+                    fond[j] = 1
+
+
+def detourer(source, part_min, poches):
+    """Renvoie l'image détourée et ses morceaux, du plus grand au plus petit."""
     img = Image.open(source).convert("RGB")
     w, h = img.size
     n = w * h
     clair = bytes(r >= BLANC and v >= BLANC and b >= BLANC for r, v, b in zip(*(c.tobytes() for c in img.split())))
     fond = bytearray(n)
     bord = [*range(w), *range(n - w, n), *range(0, n, w), *range(w - 1, n, w)]
-    poches = [y * w + x for x, y in poches]
-    assert all(clair[i] for i in poches), f"{source.name} : une poche n'est pas sur du blanc"
-    region(clair, fond, bord + poches, w, h)
+    points = [p[1] * w + p[0] for p in poches if len(p) == 2]
+    assert all(clair[i] for i in points), f"{source.name} : une poche n'est pas sur du blanc"
+    region(clair, fond, bord + points, w, h)
+    for p in poches:
+        if len(p) == 4:
+            vider_cadre(clair, fond, p, w, h)
     plein = bytes(1 - f for f in fond)
     vu = bytearray(n)
     morceaux = [region(plein, vu, [i], w, h) for i in range(n) if plein[i] and not vu[i]]
     morceaux.sort(key=len, reverse=True)
-    alpha = bytearray(n)
+    morceaux = [m for m in morceaux if len(m) >= part_min * len(morceaux[0])]
+    return img, morceaux
+
+
+def decouper(img, morceaux):
+    """L'image avec seulement ces morceaux, le reste transparent."""
+    alpha = bytearray(img.width * img.height)
     for m in morceaux:
-        if len(m) < PART_MIN * len(morceaux[0]):
-            break
         for i in m:
             alpha[i] = 255
     # Un pixel de moins tout autour, pour ne pas garder de liseré blanc.
-    img.putalpha(Image.frombytes("L", (w, h), bytes(alpha)).filter(ImageFilter.MinFilter(3)))
-    return img.resize((round(w * ECHELLE), round(h * ECHELLE)), Image.LANCZOS)
+    out = img.copy()
+    out.putalpha(Image.frombytes("L", img.size, bytes(alpha)).filter(ImageFilter.MinFilter(3)))
+    return out
+
+
+def enregistrer(img, facteur, nom):
+    print(nom)
+    taille = (round(img.width * facteur), round(img.height * facteur))
+    img.resize(taille, Image.LANCZOS).save(SORTIE / f"{nom}.webp", quality=90)
 
 
 if __name__ == "__main__":
     SORTIE.mkdir(exist_ok=True)
-    for pose, poches in POSES.items():
-        print(pose)
-        detourer(ICI / "brut" / f"pigeon-{pose}.png", poches).save(SORTIE / f"pigeon-{pose}.webp", quality=90)
+    for pose, (facteur, part_min, poches) in POSES.items():
+        img, morceaux = detourer(ICI / "brut" / f"pigeon-{pose}.png", part_min, poches)
+        enregistrer(decouper(img, morceaux), ECHELLE * facteur, f"pigeon-{pose}")
+    for fichier, (id, facteur, poches) in LANCEURS.items():
+        img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", 0.02, poches)
+        w = img.width
+        gauche = [m for m in morceaux if sum(i % w for i in m) / len(m) < w / 2]
+        droite = [m for m in morceaux if m not in gauche]
+        for pose, part in (("pret", gauche), ("coup", droite)):
+            vue = decouper(img, part)
+            enregistrer(vue.crop(vue.getchannel("A").getbbox()), facteur, f"lanceur-{id}-{pose}")

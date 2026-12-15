@@ -10,6 +10,8 @@ export interface Progress {
   /** Hard landings so far: the pigeon's bump grows with them. */
   readonly bumps: number;
   readonly launcher: LauncherId;
+  /** Launchers bought so far, the bat included. */
+  readonly owned: readonly LauncherId[];
   readonly finished: boolean;
   readonly levels: Readonly<Record<UpgradeId, number>>;
 }
@@ -23,13 +25,14 @@ export function freshProgress(): Progress {
     runs: 0,
     bumps: 0,
     launcher: 'bat',
+    owned: ['bat'],
     finished: false,
     levels: { power: 0, gun: 0, helmet: 0, cape: 0, magnet: 0, glider: 0 },
   };
 }
 
-export function isUnlocked(p: Progress, id: LauncherId, t: Tuning): boolean {
-  return p.record >= launcher(id).unlockAt(t);
+export function isOwned(p: Progress, id: LauncherId): boolean {
+  return p.owned.includes(id);
 }
 
 export function priceOf(p: Progress, id: UpgradeId, t: Tuning): number {
@@ -50,8 +53,12 @@ export function buy(p: Progress, id: UpgradeId, t: Tuning): BuyOutcome {
   };
 }
 
-export function selectLauncher(p: Progress, id: LauncherId, t: Tuning): Progress {
-  return isUnlocked(p, id, t) ? { ...p, launcher: id } : p;
+/** Uses a launcher, buying it first if needed. Returns null when the player cannot afford it. */
+export function takeLauncher(p: Progress, id: LauncherId, t: Tuning): Progress | null {
+  if (isOwned(p, id)) return { ...p, launcher: id };
+  const price = launcher(id).price(t);
+  if (p.money < price) return null;
+  return { ...p, money: p.money - price, owned: [...p.owned, id], launcher: id };
 }
 
 export function applyRun(p: Progress, r: RunResult): Progress {
@@ -93,12 +100,14 @@ export function parseProgress(raw: string | null): Progress {
     if (isCount(v)) levels[id] = Math.floor(v);
   }
   const l = d['launcher'];
+  const ownedIn: readonly unknown[] = Array.isArray(d['owned']) ? d['owned'] : [];
   return {
     money: isCount(d['money']) ? d['money'] : base.money,
     record: isCount(d['record']) ? d['record'] : base.record,
     runs: isCount(d['runs']) ? Math.floor(d['runs']) : base.runs,
     bumps: isCount(d['bumps']) ? Math.floor(d['bumps']) : base.bumps,
     launcher: (LAUNCHER_IDS as readonly unknown[]).includes(l) ? (l as LauncherId) : base.launcher,
+    owned: LAUNCHER_IDS.filter((id) => id === 'bat' || ownedIn.includes(id)),
     finished: d['finished'] === true,
     levels,
   };

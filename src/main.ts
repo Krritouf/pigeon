@@ -1,7 +1,7 @@
-import { LAUNCHERS } from './core/catalog';
+import { LAUNCHERS, launcher, type LauncherId } from './core/catalog';
 import { clamp } from './core/math';
 import { aimAngleTowards } from './core/aim';
-import { applyRun, freshProgress, selectLauncher, type Progress } from './core/progress';
+import { applyRun, freshProgress, takeLauncher, type Progress } from './core/progress';
 import { createRng } from './core/rng';
 import { createRun, stepRun, type Run, type RunEvent, type RunInput } from './core/run';
 import { DEFAULT_TUNING, type Tuning } from './core/tuning';
@@ -10,6 +10,7 @@ import { FixedStepper, startLoop } from './engine/loop';
 import { loadProgress, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
+import { launcherAt } from './render/launchers';
 import { PIGEON_CENTER } from './render/pigeon';
 import { createScreen, W } from './render/screen';
 
@@ -94,6 +95,7 @@ function onEvent(e: RunEvent): void {
       }
       break;
     case 'charge':
+      fx.chargeT = 0;
       fx.bubble = { text: 'YOUHOU !', t: 0.7 };
       break;
     case 'finish':
@@ -112,21 +114,30 @@ function onEvent(e: RunEvent): void {
   }
 }
 
+/** Takes the launcher, buying it if needed, and starts over with it. */
+function chooseLauncher(id: LauncherId): void {
+  const next = takeLauncher(game.progress, id, tuning);
+  if (next) {
+    game.progress = next;
+    saveProgress(next);
+    newRun();
+  } else {
+    const missing = Math.ceil(launcher(id).price(tuning) - game.progress.money);
+    game.fx.banner = { text: `Il te manque ${missing} $`, t: 1.2 };
+    game.armed = false; // this touch must not start aiming
+  }
+}
+
 function step(dt: number, f: InputFrame): void {
   game.time += dt;
   const run = game.run;
 
-  if (run.phase === 'aim') {
-    for (const [i, l] of LAUNCHERS.entries()) {
-      if (f.keys.has(`Digit${i + 1}`)) {
-        const next = selectLauncher(game.progress, l.id, tuning);
-        if (next !== game.progress) {
-          game.progress = next;
-          saveProgress(next);
-          newRun();
-          return;
-        }
-      }
+  if (run.phase === 'aim' && !run.holding) {
+    const tapped = f.taps.map((p) => launcherAt(p.x, p.y)).find((id) => id !== null);
+    const id = tapped ?? LAUNCHERS.find((_, i) => f.keys.has(`Digit${i + 1}`))?.id;
+    if (id) {
+      chooseLauncher(id);
+      return;
     }
   }
 
@@ -138,7 +149,7 @@ function step(dt: number, f: InputFrame): void {
   }
 
   for (const e of stepRun(run, dt, toRunInput(f, run), game.progress, tuning)) onEvent(e);
-  followCamera(game.cam, run.body, dt);
+  if (run.phase !== 'aim' && run.phase !== 'swing') followCamera(game.cam, run.body, dt);
   stepFx(game.fx, dt);
 }
 

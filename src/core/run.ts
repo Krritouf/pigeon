@@ -2,7 +2,7 @@ import { launcher, type LauncherId } from './catalog';
 import { settleRun, type RunResult } from './economy';
 import { DEG, clamp, lerp, tri } from './math';
 import { flightMods, isAtRest, stepBody, type Body } from './physics';
-import { isUnlocked, type Progress } from './progress';
+import { isOwned, type Progress } from './progress';
 import type { Tuning } from './tuning';
 
 /**
@@ -60,7 +60,7 @@ export interface Run {
 }
 
 export function createRun(p: Progress, t: Tuning): Run {
-  const id = isUnlocked(p, p.launcher, t) ? p.launcher : 'bat';
+  const id = isOwned(p, p.launcher) ? p.launcher : 'bat';
   return {
     phase: 'aim',
     launcher: id,

@@ -19,21 +19,27 @@ export const UPGRADES: readonly Upgrade[] = [
   { id: 'glider', name: 'Parachute-planeur', desc: '+temps de vol plané', basePrice: (t) => t.gliderPrice },
 ];
 
-export const LAUNCHER_IDS = ['bat', 'golf'] as const;
+export const LAUNCHER_IDS = ['bat', 'golf', 'granny', 'tennis', 'strongman', 'catapult', 'crane'] as const;
 export type LauncherId = (typeof LAUNCHER_IDS)[number];
 
 export interface Launcher {
   readonly id: LauncherId;
   readonly name: string;
-  /** Record distance (m) needed to use it. */
-  readonly unlockAt: (t: Tuning) => number;
+  /** Price in the market. The bat is owned from the start. */
+  readonly price: (t: Tuning) => number;
   /** Speed (m/s) at a full gauge, before upgrades. */
   readonly speed: (t: Tuning) => number;
 }
 
+/** From the weakest to the strongest. */
 export const LAUNCHERS: readonly Launcher[] = [
-  { id: 'bat', name: 'Batte', unlockAt: () => 0, speed: (t) => t.batSpeed },
-  { id: 'golf', name: 'Club de golf', unlockAt: (t) => t.golfUnlock, speed: (t) => t.golfSpeed },
+  { id: 'bat', name: 'Batteur', price: () => 0, speed: (t) => t.batSpeed },
+  { id: 'golf', name: 'Golfeur', price: (t) => t.golfPrice, speed: (t) => t.golfSpeed },
+  { id: 'granny', name: 'Mamie', price: (t) => t.grannyPrice, speed: (t) => t.grannySpeed },
+  { id: 'tennis', name: 'Tennis', price: (t) => t.tennisPrice, speed: (t) => t.tennisSpeed },
+  { id: 'strongman', name: 'Hercule', price: (t) => t.strongmanPrice, speed: (t) => t.strongmanSpeed },
+  { id: 'catapult', name: 'Catapulte', price: (t) => t.catapultPrice, speed: (t) => t.catapultSpeed },
+  { id: 'crane', name: 'Grue', price: (t) => t.cranePrice, speed: (t) => t.craneSpeed },
 ];
 
 export function launcher(id: LauncherId): Launcher {

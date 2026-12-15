@@ -166,63 +166,127 @@ redessiner les morceaux en vectoriel par-dessus.
 
 ## Étape 3 : les lanceurs
 
-### 3.1 Le batteur et le golfeur (ceux qui frappent)
+**L'idée :** chacun a une bonne raison d'en vouloir au pigeon. Ils sont rangés du moins fort au plus
+fort, pour l'échelle du marché (ordre provisoire).
+
+**Une seule image par lanceur, avec deux poses côte à côte :** « prêt à frapper » et « coup porté ».
+Le personnage reste ainsi le même d'une pose à l'autre, et ça consomme moins de crédits. Je sépare
+les deux poses et je fais l'animation entre elles.
+
+**Joins la fiche du pigeon (2.1) comme référence de style** à chaque prompt : c'est elle qui garde
+la cohérence.
+
+**À vérifier avant de garder une image :** les deux poses ont la même taille et ne se touchent pas,
+le coup part **vers la droite** et **bas** (le pigeon est posé au sol), et aucun pigeon n'est dessiné.
+
+Format de toutes les images : `--ar 16:9`. Dépose-les dans `design/art/brut/`.
+
+### 3.1 Le batteur (`batteur.png`)
 
 ```
-Side view facing right of a stocky cartoon baseball batter in a blue cap and striped shirt,
-holding a wooden baseball bat over his shoulder, ready to swing, determined grin. Full body.
-Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no ground shadow
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a stocky, short-tempered baseball batter, blue cap and blue striped shirt with a splat of pigeon droppings on the shoulder, big moustache. Left pose: holding a wooden baseball bat raised behind him, ready for a low swing, glaring. Right pose: bat swung low all the way through to the right, body twisted, triumphant grin. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
 ```
-```
-Side view facing right of a thin cartoon golfer in a flat cap and a diamond-pattern sweater,
-holding a long golf club in a backswing pose, focused face. Full body. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white
-background, no text, no ground shadow
-```
-Format : `--ar 1:1`. Pour chacun, fais aussi la version « coup porté » (`follow-through pose
-after the swing`).
 
-### 3.2 Les lanceurs à acheter (la future échelle du marché)
-
-Ce sont des pistes, on n'a pas encore fixé la liste. Un prompt par objet :
+### 3.2 Le golfeur (`golfeur.png`)
 
 ```
-A [OBJET] as a game item icon, side view, chunky exaggerated proportions, readable at small
-size. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a tall, thin, snobbish golfer, flat cap, green diamond-pattern sweater vest, beige plus-fours trousers and long argyle socks. Left pose: golf club raised high behind him in full backswing, one eye closed, tongue out in concentration. Right pose: full golf follow-through, club over the far shoulder, looking far away to the right with a hand above his eyes. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
 ```
-Format : `--ar 1:1`. Pistes pour `[OBJET]` :
-- `wooden baseball bat`
-- `golf club`
-- `shiny aluminium baseball bat with tape on the handle`
-- `giant tennis racket`
-- `huge funfair strength-tester mallet with a red head`
-- `wooden medieval catapult`
-- `wrecking ball on a crane`
+
+### 3.3 La mamie (`mamie.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a tiny, furious old lady, grey bun, round glasses, pink floral dress, purple shawl and slippers. Left pose: winding up a huge heavy brown handbag behind her with both hands, teeth clenched. Right pose: handbag swung through to the right at arm's length, spun by its weight, one slipper flying off, delighted. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
+```
+
+### 3.4 La joueuse de tennis (`tennis.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is an athletic, fiercely competitive tennis player, orange headband, big curly ponytail, turquoise sports dress and wristbands. Left pose: holding a comically giant tennis racket far behind her, knees bent, ready for a low forehand. Right pose: racket swung up through to the right in a powerful forehand, on tiptoe, shouting with victory. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
+```
+
+### 3.5 L'hercule de foire (`hercule.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a huge funfair strongman, tiny legs and enormous arms, curled black moustache, bald head, red and yellow striped leotard, leather belt. Left pose: a giant wooden mallet with a red head raised behind him, muscles bulging, face red with effort. Right pose: giant mallet swung low through to the right like a croquet stroke, proud smile, flexing one arm. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
+```
+
+### 3.6 La catapulte (`catapulte.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a small wooden medieval catapult on wheels, operated by a goofy little knight in oversized dented armour. Left pose: throwing arm pulled down low to the left with an empty bucket, rope tight, knight holding the release lever. Right pose: throwing arm snapped up and forward to the right, rope loose, catapult bouncing on its wheels, knight cheering. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
+```
+
+### 3.7 La grue (`grue.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Game sprite sheet with exactly two full-body poses of the same character, side by side with a wide empty gap, same size, same ground level, both in side view facing right. The character is a small chunky yellow demolition crane on tracks, with a grumpy construction worker in an orange hard hat in the cabin. Left pose: big black wrecking ball pulled back to the left on its chain, worker grinning wickedly. Right pose: big black wrecking ball swung forward low to the right on its chain, crane tipping forward, worker laughing. Chunky exaggerated proportions, big head, expressive face, slapstick comedy. The whole character and equipment are fully visible, nothing cropped. No motion lines, no impact effects. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no text, no logo, no ground shadow
+```
 
 ---
 
-## Étape 4 : le décor
+## Étape 4 : les décors
 
-Les couches de décor doivent pouvoir se répéter à l'horizontale (le pigeon va jusqu'à 5 km).
-Les générateurs gèrent mal les raccords : je m'occuperai de les raccorder, ou je les dessinerai
-en code d'après tes images.
+**L'idée :** un décor par lanceur, qui reste le même pendant tout l'essai.
 
-### 4.1 Ambiance générale
+**Une seule image par décor.** Le pigeon va jusqu'à 5 km, donc l'image est répétée : je la retourne en
+miroir une fois sur deux, et les bords se raccordent tout seuls. C'est pour ça qu'il ne faut
+**aucun texte ni chiffre** dans l'image (ils apparaîtraient à l'envers). Le sol sur lequel le pigeon
+rebondit est dessiné par le jeu, dans une couleur assortie. Le soir qui tombe avec la distance est
+aussi fait par le jeu : pas besoin d'une deuxième version.
+
+**Joins la fiche du pigeon (2.1) comme référence de style.**
+
+**À vérifier avant de garder une image :** la moitié haute est surtout du ciel (c'est là que le pigeon
+vole), les couleurs sont plus douces que celles du pigeon, l'horizon est bien horizontal, et il n'y
+a ni personnage au premier plan, ni texte, ni soleil (le jeu dessine le sien).
+
+Format de toutes les images : `--ar 21:9` (ou le plus large possible). Dépose-les dans
+`design/art/brut/`.
+
+### 4.1 Le stade de baseball (`decor-batteur.png`)
 
 ```
-Wide side-scrolling game background, sunny countryside with rolling green hills, a dirt road,
-wooden fences, distant trees, fluffy clouds, a funfair with a big wheel and striped tents far on
-the horizon. Pale blue sky. Layered for parallax: far hills desaturated, near grass bright
-apple green. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size, softer and less saturated than the characters so they stand out. No
-characters, no text
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a baseball stadium seen from the field: long curved grandstands filled with a soft blurry crowd of simple colored dots, tall floodlight towers, low blue outfield fence, colorful pennants. Clear sunny blue sky. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of mown bright green grass runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
 ```
-Format : `--ar 21:9`
 
-### 4.2 Même décor en fin de journée (pour la fin du parcours)
+### 4.2 Le terrain de golf (`decor-golfeur.png`)
 
-Reprends le prompt 4.1 en remplaçant « Pale blue sky » par
-`warm late-afternoon sky turning orange and pink, long soft shadows`.
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a posh golf course: gentle rolling fairways, a few pale sand bunkers, a small pond, flags on distant greens, round trees, an elegant clubhouse far away. Fresh morning sky, pale blue. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of short bright green fairway grass runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
 
-### 4.3 L'arrivée : la fête foraine
+### 4.3 La ville (`decor-mamie.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a charming old town: a row of colorful houses with shutters and flower boxes, a bakery with a striped awning and no lettering, street lamps, park benches, small trees, church tower and rooftops behind. Soft warm blue sky. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of pale grey paving stones runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
+
+### 4.4 Les courts de tennis (`decor-tennis.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a tennis club: a row of orange clay courts behind low green fences, nets, umpire chairs, small spectator stands with parasols, cypress trees and a clubhouse behind. Bright summer sky, turquoise blue. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of orange clay runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
+
+### 4.5 Le cirque ambulant (`decor-hercule.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a travelling circus camp: red and yellow striped big top, smaller tents, colorful wooden caravans, strings of light bulbs, bunting, a strength-tester tower. Cheerful light blue sky with a touch of pink. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of trampled light green grass runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
+
+### 4.6 Le château fort (`decor-catapulte.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a medieval landscape: a big stone castle with towers and banners on a hill, wooden palisades, tents of a knights' camp, windmill, dark green forest behind. Pale blue sky with big clouds. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of wild green meadow grass runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
+
+### 4.7 Le chantier (`decor-grue.png`)
+
+```
+Use the attached pigeon image only as a style reference: same outlines, shading and color quality. Do not draw any pigeon. Wide panoramic background for a 2D side-scrolling mobile game, straight side view, flat horizontal ground: a city construction site: half-built buildings with scaffolding, tower cranes, piles of bricks, concrete pipes, orange and white barriers, skyscrapers behind in haze. Light hazy blue sky. All scenery stays in the lower half of the image, the upper half is open sky with a few soft clouds. A thin plain strip of beige packed dirt runs along the whole bottom edge. Scenery evenly spread from left to right, nothing important cut by the left and right edges. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Softer, lighter and less saturated than the characters, with thinner outlines, so that the characters stand out. No characters in the foreground, no text, no letters, no numbers, no logos, no sun
+```
+
+### 4.8 L'arrivée : la fête foraine (`arrivee.png`)
 
 ```
 Side view of a colorful funfair entrance: a big arch with light bulbs and an empty banner, a
@@ -231,7 +295,7 @@ background, no text, no characters
 ```
 Format : `--ar 16:9`
 
-### 4.4 Panneau de distance
+### 4.9 Panneau de distance
 
 ```
 A rustic wooden signpost with a blank rectangular board, side view, cartoon. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat

@@ -17,7 +17,8 @@ export interface Camera {
   scale: number;
 }
 
-export const createCamera = (): Camera => ({ x: 6, scale: REST_SCALE });
+/** While aiming, the pigeon stands further right, to leave room for the launcher. */
+export const createCamera = (): Camera => ({ x: -9, scale: REST_SCALE });
 
 /** Follows the pigeon and zooms out when he is high or fast. */
 export function followCamera(cam: Camera, b: Body, dt: number): void {

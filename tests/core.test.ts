@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LAUNCHERS } from '../src/core/catalog';
 import { settleRun } from '../src/core/economy';
 import { tri } from '../src/core/math';
 import { flightMods, isAtRest, stepBody, type Body } from '../src/core/physics';
@@ -6,10 +7,10 @@ import {
   applyRun,
   buy,
   freshProgress,
-  isUnlocked,
+  isOwned,
   parseProgress,
   priceOf,
-  selectLauncher,
+  takeLauncher,
   serializeProgress,
   type Progress,
 } from '../src/core/progress';
@@ -210,12 +211,12 @@ describe('a whole run', () => {
   });
 
   it('the golf club throws farther than the bat', () => {
-    const golf = withProgress({ record: T.golfUnlock, launcher: 'golf', runs: 1 });
-    const bat = withProgress({ record: T.golfUnlock, launcher: 'bat', runs: 1 });
+    const golf = withProgress({ owned: ['bat', 'golf'], launcher: 'golf', runs: 1 });
+    const bat = withProgress({ launcher: 'bat', runs: 1 });
     expect(playRun(golf, 0.4).run.body.x).toBeGreaterThan(playRun(bat, 0.4).run.body.x);
   });
 
-  it('a locked launcher falls back to the bat', () => {
+  it('a launcher not owned falls back to the bat', () => {
     expect(createRun(withProgress({ launcher: 'golf' }), T).launcher).toBe('bat');
   });
 
@@ -244,12 +245,11 @@ describe('economy', () => {
     expect(r.total).toBe(60);
   });
 
-  it('beating the record pays a bonus for the extra metres and lists unlocks', () => {
+  it('beating the record pays a bonus for the extra metres', () => {
     const before = withProgress({ record: 250, runs: 3 });
     const r = settleRun(before, { distance: 350, coins: 0, crossedFinish: false, hardLandings: 0 }, T);
     expect(r.isRecord).toBe(true);
     expect(r.recordPay).toBe(Math.floor(100 * T.recordBonus));
-    expect(r.unlocks).toEqual(['Club de golf']);
   });
 
   it('an old save with the cannon falls back to the bat', () => {
@@ -282,12 +282,28 @@ describe('progress and market', () => {
     expect(buy(maxed, 'gun', T)).toEqual({ ok: false, reason: 'max-level' });
   });
 
-  it('launchers unlock with the record', () => {
-    const p = withProgress({ record: 400 });
-    expect(isUnlocked(p, 'golf', T)).toBe(true);
-    expect(isUnlocked(withProgress({ record: 100 }), 'golf', T)).toBe(false);
-    expect(selectLauncher(withProgress({ record: 100 }), 'golf', T).launcher).toBe('bat');
-    expect(selectLauncher(p, 'golf', T).launcher).toBe('golf');
+  it('taking a launcher buys it once, then only selects it', () => {
+    const p = withProgress({ money: T.golfPrice + 10 });
+    const bought = takeLauncher(p, 'golf', T);
+    expect(bought).toMatchObject({ money: 10, owned: ['bat', 'golf'], launcher: 'golf' });
+    if (!bought) return;
+    expect(isOwned(bought, 'golf')).toBe(true);
+    const back = takeLauncher(bought, 'bat', T);
+    expect(back).toMatchObject({ money: 10, launcher: 'bat' });
+    expect(back && takeLauncher(back, 'golf', T)).toMatchObject({ money: 10, launcher: 'golf' });
+  });
+
+  it('a launcher too expensive is refused', () => {
+    expect(takeLauncher(withProgress({ money: T.golfPrice - 1 }), 'golf', T)).toBeNull();
+  });
+
+  it('each launcher is stronger and more expensive than the one before', () => {
+    for (const [i, l] of LAUNCHERS.entries()) {
+      const before = LAUNCHERS[i - 1];
+      if (!before) continue;
+      expect(l.speed(T)).toBeGreaterThan(before.speed(T));
+      expect(l.price(T)).toBeGreaterThan(before.price(T));
+    }
   });
 
   it('applying a run adds money, record, runs and bumps', () => {
@@ -297,11 +313,11 @@ describe('progress and market', () => {
   });
 
   it('a save round-trips, and a broken save falls back to defaults', () => {
-    const p = withProgress({ money: 123, record: 456, runs: 7, launcher: 'golf', levels: { ...freshProgress().levels, cape: 2 } });
+    const p = withProgress({ money: 123, record: 456, runs: 7, launcher: 'golf', owned: ['bat', 'golf'], levels: { ...freshProgress().levels, cape: 2 } });
     expect(parseProgress(serializeProgress(p))).toEqual(p);
     expect(parseProgress(null)).toEqual(freshProgress());
     expect(parseProgress('not json')).toEqual(freshProgress());
-    expect(parseProgress('{"money": -5, "launcher": "rocket", "levels": {"cape": "x", "gun": 3}}')).toEqual(
+    expect(parseProgress('{"money": -5, "launcher": "rocket", "owned": ["rocket", 3], "levels": {"cape": "x", "gun": 3}}')).toEqual(
       withProgress({ levels: { ...freshProgress().levels, gun: 3 } }),
     );
   });

@@ -1,4 +1,3 @@
-import { LAUNCHERS } from './catalog';
 import type { Progress } from './progress';
 import type { Tuning } from './tuning';
 
@@ -16,8 +15,6 @@ export interface RunResult {
   readonly recordPay: number;
   readonly total: number;
   readonly isRecord: boolean;
-  /** Names of the launchers this run unlocked. */
-  readonly unlocks: readonly string[];
   readonly crossedFinish: boolean;
   readonly firstFinish: boolean;
   readonly hardLandings: number;
@@ -39,7 +36,6 @@ export function settleRun(before: Progress, tally: RunTally, t: Tuning): RunResu
     recordPay,
     total: distancePay + coinPay + recordPay,
     isRecord,
-    unlocks: LAUNCHERS.filter((l) => l.unlockAt(t) > old && l.unlockAt(t) <= distance).map((l) => l.name),
     crossedFinish: tally.crossedFinish,
     firstFinish: tally.crossedFinish && !before.finished,
     hardLandings: tally.hardLandings,

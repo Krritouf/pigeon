@@ -1,22 +1,21 @@
-import attente from '../assets/pigeon-attente.webp';
-import frappe from '../assets/pigeon-frappe.webp';
-import impact from '../assets/pigeon-impact.webp';
-import volDescend from '../assets/pigeon-vol-descend.webp';
-import volMonte from '../assets/pigeon-vol-monte.webp';
-import { launcher } from '../core/catalog';
+import { LAUNCHERS } from '../core/catalog';
 import { clamp } from '../core/math';
-import type { Progress } from '../core/progress';
+import { isOwned, type Progress } from '../core/progress';
 import { gaugeNow, type Run } from '../core/run';
 import type { Tuning } from '../core/tuning';
-import { GROUND_Y, visibleRange, worldToScreen, type Camera } from './camera';
+import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
+import { loaded } from './images';
+import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
 import { C, mix } from './palette';
-import { PIGEON_CENTER, PIGEON_SCALE, POSES, pigeonPose, type Pose } from './pigeon';
+import { PIGEON_CENTER, PIGEON_SCALE, POSES, headOf, pigeonPose } from './pigeon';
 import { H, W } from './screen';
 
 /** Short-lived presentation state driven by run events: squash, speech bubble, banner. */
 export interface Fx {
   /** Seconds since the launch. */
   hitT: number;
+  /** Seconds since the last confetti shot. */
+  chargeT: number;
   squashT: number;
   squashAmp: number;
   dizzy: number;
@@ -24,10 +23,11 @@ export interface Fx {
   banner: { text: string; t: number } | null;
 }
 
-export const createFx = (): Fx => ({ hitT: 9, squashT: 9, squashAmp: 0, dizzy: 0, bubble: null, banner: null });
+export const createFx = (): Fx => ({ hitT: 9, chargeT: 9, squashT: 9, squashAmp: 0, dizzy: 0, bubble: null, banner: null });
 
 export function stepFx(fx: Fx, dt: number): void {
   fx.hitT += dt;
+  fx.chargeT += dt;
   fx.squashT += dt;
   fx.dizzy = Math.max(0, fx.dizzy - dt);
   if (fx.bubble && (fx.bubble.t -= dt) <= 0) fx.bubble = null;
@@ -47,9 +47,11 @@ const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
 
 export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
   drawWorld(ctx, v);
+  drawLauncher(ctx, v);
   drawPigeon(ctx, v);
   drawHud(ctx, v);
   if (v.run.phase === 'aim' || v.run.phase === 'swing') drawAim(ctx, v);
+  if (v.run.phase === 'aim') drawLauncherChoice(ctx, v);
   if (v.run.phase === 'end') drawEndCard(ctx, v);
   if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
 }
@@ -96,10 +98,6 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
     const [fx, fy] = worldToScreen(cam, v.progress.record, 0);
     if (fx > -40 && fx < W + 40) flag(ctx, fx, fy);
   }
-
-  // the launcher, near x = 0
-  const [lx, ly] = worldToScreen(cam, 0, 0);
-  if (lx > -200) launcherPlaceholder(ctx, v, lx, ly);
 }
 
 function hills(
@@ -152,48 +150,43 @@ function flag(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   text(ctx, 'RECORD', x + 4, y - 102, 14, C.white, C.ink);
 }
 
-/** Stand-in for the batter and the golfer until the real figures are drawn. */
-function launcherPlaceholder(ctx: CanvasRenderingContext2D, v: View, x: number, y: number): void {
-  const s = v.cam.scale / 12;
+function drawLauncher(ctx: CanvasRenderingContext2D, v: View): void {
+  const { run, cam, tuning } = v;
+  const [x, y] = worldToScreen(cam, 0, 0);
+  if (x < -600) return;
+  const hit = hasHit(run);
+  const img = loaded(`lanceur-${run.launcher}-${hit ? 'coup' : 'pret'}`);
+  if (!img) return;
+  const stance = STANCES[run.launcher];
+  const s = cam.scale / REST_SCALE;
   ctx.save();
-  ctx.translate(x - 95 * s, y);
-  ctx.scale(s, s);
-  roundRect(ctx, -22, -70, 44, 70, 14);
-  ctx.fillStyle = '#5a7bd0';
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  text(ctx, launcher(v.run.launcher).name.toUpperCase(), 0, -86, 14, C.white, C.ink);
+  ctx.translate(x + stance.at * s, y);
+  // leans back as the gauge fills; the catapult stays on its wheels
+  if (!hit && run.launcher !== 'catapult') ctx.rotate(-0.08 * gaugeNow(run, tuning));
+  ctx.scale(s * LAUNCHER_SCALE, s * LAUNCHER_SCALE);
+  ctx.drawImage(img, hit ? -stance.hit : -stance.ready, -img.naturalHeight);
   ctx.restore();
 }
 
 // ---- Pigeon ----------------------------------------------------------------------------------
 
-const image = (src: string): HTMLImageElement => Object.assign(new Image(), { src });
-const IMAGES: Record<Pose, HTMLImageElement> = {
-  attente: image(attente),
-  frappe: image(frappe),
-  'vol-monte': image(volMonte),
-  'vol-descend': image(volDescend),
-  impact: image(impact),
-};
-
 function drawPigeon(ctx: CanvasRenderingContext2D, v: View): void {
   const { run, cam, fx } = v;
   const b = run.body;
-  const [x, y] = worldToScreen(cam, b.x, b.y);
+  const [bx, by] = worldToScreen(cam, b.x, b.y);
   const k = clamp(cam.scale / 12, 0.45, 1);
-  const pose = pigeonPose(run, fx.hitT, fx.squashT);
+  const off = pigeonOffset(run, fx.hitT);
+  const x = bx + off.x * k;
+  const y = by - off.y * k;
+  const pose = pigeonPose(run, fx);
   const { x: ax, y: ay, tilt } = POSES[pose];
-  const flying = pose !== 'attente' && pose !== 'impact';
 
   // squash on landing, stretch along the speed in flight
   const wobble = fx.squashT < 0.5 ? Math.exp(-fx.squashT * 8) * Math.cos(fx.squashT * 30) * fx.squashAmp : 0;
-  const stretch = flying ? clamp(Math.hypot(b.vx, b.vy) / 160, 0, 0.15) : 0;
+  const stretch = tilt !== null ? clamp(Math.hypot(b.vx, b.vy) / 160, 0, 0.15) : 0;
   const sx = 1 + wobble * 0.3 + stretch;
   const sy = 1 - wobble * 0.3 - stretch * 0.5;
-  const angle = flying ? Math.atan2(-b.vy, b.vx) * 0.7 - tilt : 0;
+  const angle = tilt !== null ? Math.atan2(-b.vy, b.vx) * 0.7 - tilt : 0;
 
   ctx.save();
   // shadow on the ground
@@ -203,11 +196,10 @@ function drawPigeon(ctx: CanvasRenderingContext2D, v: View): void {
   ctx.ellipse(x, gy, 44 * k, 8 * k, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const img = IMAGES[pose];
-  // Zero until loaded, or if loading failed.
-  if (img.naturalWidth > 0) {
-    // Squash from the ground up when flattened, around the centre otherwise.
-    const pivot = flying ? 0 : PIGEON_CENTER;
+  const img = loaded(`pigeon-${pose}`);
+  if (img) {
+    // Upright drawings squash from the feet up, the others around the centre.
+    const pivot = tilt !== null ? 0 : PIGEON_CENTER;
     ctx.translate(x, y - (PIGEON_CENTER - pivot) * k);
     ctx.rotate(angle);
     ctx.scale(k * sx, k * sy);
@@ -218,13 +210,14 @@ function drawPigeon(ctx: CanvasRenderingContext2D, v: View): void {
   ctx.restore();
 
   // dizzy stars, drawn upright
+  const head = headOf(pose);
   if (fx.dizzy > 0) {
     for (let i = 0; i < 3; i++) {
       const a = v.time * 6 + (i * Math.PI * 2) / 3;
-      star(ctx, x + Math.cos(a) * 40 * k + 22 * k, y - 78 * k + Math.sin(a) * 8 * k, 7 * k, C.mustard);
+      star(ctx, x + Math.cos(a) * 40 * k + head.x * k, y - head.y * k + Math.sin(a) * 8 * k, 7 * k, C.mustard);
     }
   }
-  if (fx.bubble) bubble(ctx, x + 60 * k, y - 125 * k, fx.bubble.text);
+  if (fx.bubble) bubble(ctx, x + 60 * k, y - (head.y + 47) * k, fx.bubble.text);
 }
 
 // ---- HUD and cards ------------------------------------------------------------------------
@@ -273,7 +266,7 @@ function drawAim(ctx: CanvasRenderingContext2D, v: View): void {
   text(ctx, `${Math.round(run.angle)}°`, tipX + Math.cos(a) * 44, tipY - Math.sin(a) * 44, 20, C.white, C.ink);
 
   // the power gauge, on the left
-  const gx = 60;
+  const gx = 20;
   const gy = 180;
   const gh = 300;
   roundRect(ctx, gx, gy, 40, gh, 10);
@@ -293,6 +286,30 @@ function drawAim(ctx: CanvasRenderingContext2D, v: View): void {
   text(ctx, hint, W / 2, 160, 28, C.white, C.ink);
 }
 
+function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
+  for (const [i, l] of LAUNCHERS.entries()) {
+    const c = launcherCell(i);
+    const owned = isOwned(v.progress, l.id);
+    const price = l.price(v.tuning);
+    roundRect(ctx, c.x, c.y, c.w, c.h, 10);
+    ctx.fillStyle = l.id === v.run.launcher ? C.mustard : C.white;
+    ctx.globalAlpha = owned || v.progress.money >= price ? 1 : 0.55;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.ink;
+    ctx.stroke();
+    const img = loaded(`lanceur-${l.id}-pret`);
+    if (img) {
+      const k = Math.min((c.w - 12) / img.naturalWidth, 52 / img.naturalHeight);
+      const w = img.naturalWidth * k;
+      const h = img.naturalHeight * k;
+      ctx.drawImage(img, c.x + (c.w - w) / 2, c.y + 4 + 52 - h, w, h);
+    }
+    ctx.globalAlpha = 1;
+    text(ctx, owned ? l.name : `${price} $`, c.x + c.w / 2, c.y + 68, 17, owned ? C.white : C.mustard, C.ink);
+  }
+}
+
 function drawEndCard(ctx: CanvasRenderingContext2D, v: View): void {
   const r = v.run.result;
   if (!r) return;
@@ -309,9 +326,6 @@ function drawEndCard(ctx: CanvasRenderingContext2D, v: View): void {
   const lines = [`Distance : +${r.distancePay} $`, `Pièces : +${r.coinPay} $`, `Bonus record : +${r.recordPay} $`];
   lines.forEach((l, i) => text(ctx, l, W / 2, y + 150 + i * 30, 20, C.ink, null));
   text(ctx, `Total : +${r.total} $`, W / 2, y + 250, 28, C.mustard, C.ink);
-  for (const [i, name] of r.unlocks.entries()) {
-    text(ctx, `${name} débloqué !`, W / 2, y + 340 + i * 34, 26, C.mustard, C.ink);
-  }
   if (v.time % 1.2 < 0.8) text(ctx, 'Touche ou Espace pour relancer', W / 2, H - 40, 22, C.white, C.ink);
 }
 

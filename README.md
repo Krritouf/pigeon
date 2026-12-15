@@ -1,8 +1,8 @@
 # Casse-Cou
 
-Un gros pigeon arrogant, casquette à l'envers et chaîne en or, se fait expédier à coups de batte
-ou de club de golf. Il rebondit, il gémit, il rapporte des sous, et on lui achète des gadgets pour qu'il
-aille toujours plus loin. Objectif : la fête foraine, à 5 km.
+Un gros pigeon arrogant, casquette à l'envers et chaîne en or, se fait expédier à coups de batte,
+de sac à main ou de boule de démolition. Il rebondit, il gémit, il rapporte des sous, et on lui
+achète des gadgets pour qu'il aille toujours plus loin. Objectif : la fête foraine, à 5 km.
 
 ## Où en est le jeu
 
@@ -49,15 +49,18 @@ le navigateur, ce qui doit faciliter le passage à Android (Capacitor par exempl
 et descendre ; il vise en déplaçant le doigt (la flèche part du pigeon et pointe vers le
 doigt, entre 10° et 75°) ; en relâchant, le coup part avec la force où se trouve la barre. Une
 touche trop brève ne lance rien. Sur ordinateur : la souris fait pareil, ou Espace maintenu avec
-les flèches haut et bas pour viser. Le canon du prototype est retiré : il reste la batte et le
-club de golf (débloqué à 300 m), en attendant les lanceurs à acheter au marché.
+les flèches haut et bas pour viser. Le canon du prototype est retiré.
 
-**Déjà en place :** la batte et le club de golf, le vol, les rebonds, les tirs de confettis, le
-planeur, la fin d'essai avec gains et sauvegarde. Le pigeon a ses images, dans `src/assets/` ;
+**Les lanceurs :** batteur, golfeur, mamie, joueuse de tennis, hercule, catapulte et grue, du moins
+fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les choisir et de les acheter
+(ou les touches 1 à 7). Puissances et prix sont dans `src/core/tuning.ts`.
+
+**Déjà en place :** les sept lanceurs, le vol, les rebonds, les tirs de confettis, le
+planeur, la fin d'essai avec gains et sauvegarde. Le pigeon et les lanceurs ont leurs images, dans `src/assets/` ;
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
-`design/art/brut/`. Les lanceurs et le décor sont encore des formes provisoires.
+`design/art/brut/`. Le décor est encore fait de formes provisoires.
 
-**Pas encore repris du prototype :** le marché (la logique d'achat existe, l'écran non), les
+**Pas encore repris du prototype :** le marché des gadgets (la logique d'achat existe, l'écran non), les
 objets au sol, les pièces, les sons, l'écran titre, la fête foraine dessinée.
 
 ## Le prototype en bref
