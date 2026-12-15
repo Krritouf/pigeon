@@ -5,7 +5,7 @@ import { flightMods, isAtRest, stepBody, type Body } from './physics';
 import { isOwned, type Progress } from './progress';
 import { createRng } from './rng';
 import type { Tuning } from './tuning';
-import { createWorld, extendWorld, meetObjects, pickCoins, type ObjectKind, type World } from './world';
+import { createWorld, extendWorld, meetObjects, pickCoins, scatterSkyCoins, type ObjectKind, type World } from './world';
 
 /**
  * One try, from aiming to the pigeon stopping. Pure game logic: no drawing, no sound, no DOM.
@@ -63,6 +63,12 @@ export interface Run {
   result: RunResult | null;
 }
 
+/** Where the pigeon waits, in metres. */
+export const REST = { x: 0, y: 1 } as const;
+
+/** Seconds between letting go and the pigeon leaving. */
+export const swingTime = (id: LauncherId, t: Tuning): number => (launcher(id).release ? t.catapultSwing : t.swingDelay);
+
 /** The seed decides where the objects and the coins are. */
 export function createRun(p: Progress, t: Tuning, seed: number): Run {
   const id = isOwned(p, p.launcher) ? p.launcher : 'bat';
@@ -77,7 +83,7 @@ export function createRun(p: Progress, t: Tuning, seed: number): Run {
     power: 0,
     perfect: false,
     swingT: 0,
-    body: { x: 0, y: 1, vx: 0, vy: 0 },
+    body: { ...REST, vx: 0, vy: 0 },
     world,
     time: 0,
     charges: p.levels.gun * t.gunPer,
@@ -124,7 +130,7 @@ export function stepRun(r: Run, dt: number, input: RunInput, p: Progress, t: Tun
       break;
     case 'swing':
       r.swingT += dt;
-      if (r.swingT >= t.swingDelay) launch(r, p, t, events);
+      if (r.swingT >= swingTime(r.launcher, t)) launch(r, p, t, events);
       break;
     case 'fly':
       stepFly(r, dt, input, p, t, events);
@@ -165,8 +171,9 @@ function stepAim(r: Run, dt: number, input: RunInput, t: Tuning, events: RunEven
 function launch(r: Run, p: Progress, t: Tuning, events: RunEvent[]): void {
   const v = launchVelocity(r.launcher, r.power, r.angle, p.levels.power, t);
   r.perfect = v.perfect;
-  r.body.vx = v.vx;
-  r.body.vy = v.vy;
+  const from = launcher(r.launcher).release ?? REST;
+  Object.assign(r.body, { x: from.x, y: from.y, vx: v.vx, vy: v.vy });
+  scatterSkyCoins(r.world, r.body, flightMods(t, p.levels.cape, p.levels.helmet, false), t);
   r.phase = 'fly';
   events.push({ type: 'launch', launcher: r.launcher, speed: v.speed, perfect: v.perfect });
 }

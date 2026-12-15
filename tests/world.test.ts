@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Body } from '../src/core/physics';
+import { flightMods, type Body } from '../src/core/physics';
 import { createRng } from '../src/core/rng';
 import { DEFAULT_TUNING as T } from '../src/core/tuning';
-import { createWorld, extendWorld, meetObjects, pickCoins, type ObjectKind, type World } from '../src/core/world';
+import { createWorld, extendWorld, meetObjects, pickCoins, scatterSkyCoins, type ObjectKind, type World } from '../src/core/world';
 
 const STEP = 1 / 60;
 const empty = (): World => createWorld(createRng(1), T);
@@ -74,6 +74,19 @@ describe('coins', () => {
     expect(pickCoins(near, b, STEP, 0, T)).toBe(0);
     expect(pickCoins(at(108), b, STEP, 0, T)).toBe(0);
     expect(pickCoins(at(108), b, STEP, 4, T)).toBe(1);
+  });
+});
+
+describe('sky coins', () => {
+  it('follow the flight up to its top, off screen at the launch', () => {
+    const w = empty();
+    const b: Body = { x: 0, y: 1, vx: 70, vy: 70 };
+    const before = { ...b };
+    scatterSkyCoins(w, b, flightMods(T, 0, 0, false), T);
+    expect(b).toEqual(before);
+    expect(w.coins.length).toBeGreaterThan(10);
+    expect(Math.max(...w.coins.map((c) => c.y))).toBeGreaterThan(70);
+    expect(w.coins.every((c) => c.x >= 62 && c.y > 3)).toBe(true);
   });
 });
 

@@ -59,7 +59,8 @@ fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les chois
 d'achat. Les touches 1 à 6 achètent, M ou Échap relance.
 
 **Au sol et en l'air :** le trampoline, le ressort et le ventilateur relancent le pigeon, la boue et
-la botte de foin le freinent. Les pièces se ramassent en vol, de plus loin avec l'aimant. Leur place
+la botte de foin le freinent. Les pièces se ramassent en vol, de plus loin avec l'aimant. Au lancer, d'autres
+sont semées le long de la trajectoire prévue, jusqu'en altitude. Leur place
 change à chaque essai (`src/core/world.ts`).
 
 **Les sons :** tous fabriqués par le navigateur (`src/engine/audio.ts`), sans fichier. Le bouton

@@ -31,6 +31,7 @@ export const DEFAULT_TUNING = {
   perfectBonus: 1.08, // speed multiplier on a PARFAIT
   powerFloor: 0.35, // share of the speed an empty gauge still gives
   swingDelay: 0.14, // s between letting go and the pigeon leaving
+  catapultSwing: 0.28, // s, the same for the catapult: its arm then moves about as fast as the flight that follows
 
   // Goal
   finishDistance: 5000, // m to the funfair
@@ -59,9 +60,12 @@ export const DEFAULT_TUNING = {
   hayUp: 2, // m/s upwards at least, off a haystack
 
   // Coins
-  coinStart: 0, // m before the first gap
+  coinStart: -20, // m: the first cluster comes one gap later, within reach of the bat
   coinGapMin: 45, // m between two clusters
   coinGapMax: 135,
+  highCoinChance: 0.35, // share of clusters between 27 and 70 m up
+  skyCoinGapMin: 45, // m along the flight between two clusters
+  skyCoinGapMax: 100,
   coinReach: 4.5, // m from the pigeon's centre, before the magnet
   pigeonCenter: 3.5, // m, the pigeon's centre above his feet
 

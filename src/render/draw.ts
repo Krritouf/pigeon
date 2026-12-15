@@ -183,7 +183,7 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
   // record flag, behind the signs so that they stay readable
   if (v.progress.record > 0) {
     const [fx, fy] = worldToScreen(cam, v.progress.record, 0);
-    if (fx > -170 && fx < W + 40) flag(ctx, fx, fy, `${Math.floor(v.progress.record)} m`, v.time);
+    if (fx > -170 && fx < W + 40) flag(ctx, fx, fy, cam.scale / REST_SCALE, `${Math.floor(v.progress.record)} m`, v.time);
   }
 
   // distance signs every 100 m
@@ -191,7 +191,7 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
   for (let m = Math.max(100, Math.ceil(from / 100) * 100); m <= to; m += 100) {
     if (m === tuning.finishDistance) continue; // the funfair gate stands there
     const [sx, sy] = worldToScreen(cam, m, 0);
-    sign(ctx, sx, sy, `${m} m`);
+    sign(ctx, sx, sy, cam.scale / REST_SCALE, `${m} m`);
   }
 }
 
@@ -248,17 +248,21 @@ function drawFinish(ctx: CanvasRenderingContext2D, v: View): void {
   ctx.restore();
 }
 
-function sign(ctx: CanvasRenderingContext2D, x: number, y: number, label: string): void {
+function sign(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, label: string): void {
   const img = loaded('panneau');
   if (!img) return;
   const w = img.naturalWidth / 2;
   const h = img.naturalHeight / 2;
-  ctx.drawImage(img, x - w / 2, y - h, w, h);
-  text(ctx, label, x, y - h * 0.61, 24, C.white, C.ink);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.drawImage(img, -w / 2, -h, w, h);
+  text(ctx, label, 0, -h * 0.61, 24, C.white, C.ink);
+  ctx.restore();
 }
 
 /** The record flag. All positions are pixels of design/art/brut/drapeau.png. */
-function flag(ctx: CanvasRenderingContext2D, x: number, y: number, label: string, time: number): void {
+function flag(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, label: string, time: number): void {
   const img = loaded('ui-drapeau');
   if (!img) return;
   const box = { x: 109, y: 15, w: 1043, h: 1211 };
@@ -270,7 +274,7 @@ function flag(ctx: CanvasRenderingContext2D, x: number, y: number, label: string
   const wave = (cx: number): number => Math.sin(time * 5 - cx / 130) * 42 * ((cx - clothX) / 850);
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(0.18, 0.18);
+  ctx.scale(0.18 * scale, 0.18 * scale);
   ctx.translate(-242, -1200); // the foot of the pole
   part(box.x, box.y, clothX - box.x, box.h);
   part(clothX, clothBottom, box.x + box.w - clothX, box.y + box.h - clothBottom);
@@ -310,7 +314,7 @@ function drawPigeon(ctx: CanvasRenderingContext2D, v: View): void {
   const b = run.body;
   const [bx, by] = worldToScreen(cam, b.x, b.y);
   const k = clamp(cam.scale / 12, 0.45, 1);
-  const off = pigeonOffset(run, fx.hitT);
+  const off = pigeonOffset(run);
   const x = bx + off.x * k;
   const y = by - off.y * k;
   const pose = pigeonPose(run, fx);

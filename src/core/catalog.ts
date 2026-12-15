@@ -29,6 +29,8 @@ export interface Launcher {
   readonly price: (t: Tuning) => number;
   /** Speed (m/s) at a full gauge, before upgrades. */
   readonly speed: (t: Tuning) => number;
+  /** Where the pigeon leaves from, in metres, when it is not where he waits: the raised bucket. */
+  readonly release?: { readonly x: number; readonly y: number };
 }
 
 /** From the weakest to the strongest. */
@@ -38,7 +40,7 @@ export const LAUNCHERS: readonly Launcher[] = [
   { id: 'granny', name: 'Mamie', price: (t) => t.grannyPrice, speed: (t) => t.grannySpeed },
   { id: 'tennis', name: 'Tennis', price: (t) => t.tennisPrice, speed: (t) => t.tennisSpeed },
   { id: 'strongman', name: 'Hercule', price: (t) => t.strongmanPrice, speed: (t) => t.strongmanSpeed },
-  { id: 'catapult', name: 'Catapulte', price: (t) => t.catapultPrice, speed: (t) => t.catapultSpeed },
+  { id: 'catapult', name: 'Catapulte', price: (t) => t.catapultPrice, speed: (t) => t.catapultSpeed, release: { x: -16.2, y: 20.6 } },
   { id: 'crane', name: 'Grue', price: (t) => t.cranePrice, speed: (t) => t.craneSpeed },
 ];
 

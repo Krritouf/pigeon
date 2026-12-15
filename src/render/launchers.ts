@@ -1,6 +1,9 @@
-import { LAUNCHERS, type LauncherId } from '../core/catalog';
-import type { Run } from '../core/run';
+import { LAUNCHERS, launcher, type LauncherId } from '../core/catalog';
+import { lerp } from '../core/math';
+import { REST, swingTime, type Run } from '../core/run';
+import { DEFAULT_TUNING } from '../core/tuning';
 import type { Point } from '../engine/input';
+import { REST_SCALE } from './camera';
 import { H, W, contains, type Rect } from './screen';
 
 /** Image pixels to screen pixels at rest zoom. */
@@ -24,24 +27,37 @@ export const STANCES: Record<LauncherId, Stance> = {
   crane: { at: -195, ready: 528, hit: 333 },
 };
 
-/** The blow lands during the swing, except for the catapult, whose arm carries the pigeon. */
-export function hasHit(run: Pick<Run, 'phase' | 'launcher'>): boolean {
-  return run.phase === 'swing' ? run.launcher !== 'catapult' : run.phase !== 'aim';
+/** How far the swing has gone, 0 to 1. */
+const swing = (run: Pick<Run, 'phase' | 'launcher' | 'swingT'>): number =>
+  run.phase === 'aim' ? 0 : run.phase === 'swing' ? Math.min(1, run.swingT / swingTime(run.launcher, DEFAULT_TUNING)) : 1;
+
+/** The blow lands as the swing starts; the catapult's arm is drawn up near the end. */
+export function hasHit(run: Pick<Run, 'phase' | 'launcher' | 'swingT'>): boolean {
+  return run.launcher === 'catapult' ? swing(run) > 0.7 : run.phase !== 'aim';
 }
 
-/** Where the catapult's bucket is, in screen px from the pigeon's real position at rest zoom. */
+/** The catapult's bucket and the pivot of its arm, in screen px from the resting pigeon (y up). */
 const BUCKET = { x: -329, y: 98 };
-/** Seconds the catapult's throw takes to bring the drawing back onto the real flight. */
-const THROW_TIME = 0.35;
+const PIVOT = { x: -117, y: 115 };
 
 /**
- * How far from his real position the pigeon is drawn (y up): he waits in the catapult's bucket,
- * then its arm throws him over in an arc. Zero with the other launchers.
+ * How far from his real position the pigeon is drawn (y up): he waits in the catapult's bucket, whose
+ * arm swings him up to the point where his real flight starts. Zero with the other launchers.
  */
-export function pigeonOffset(run: Pick<Run, 'phase' | 'launcher'>, hitT: number): { x: number; y: number } {
-  if (run.launcher !== 'catapult') return { x: 0, y: 0 };
-  const u = run.phase === 'aim' || run.phase === 'swing' ? 0 : Math.min(1, hitT / THROW_TIME);
-  return { x: BUCKET.x * (1 - u), y: BUCKET.y * (1 - u) + 170 * Math.sin(Math.PI * u) };
+export function pigeonOffset(run: Pick<Run, 'phase' | 'launcher' | 'swingT'>): { x: number; y: number } {
+  const release = launcher(run.launcher).release;
+  if (!release || (run.phase !== 'aim' && run.phase !== 'swing')) return { x: 0, y: 0 };
+  const up = { x: (release.x - REST.x) * REST_SCALE, y: (release.y - REST.y) * REST_SCALE };
+  const polar = (p: Point): [number, number] => {
+    const a = Math.atan2(p.y - PIVOT.y, p.x - PIVOT.x);
+    return [Math.hypot(p.x - PIVOT.x, p.y - PIVOT.y), a < 0 ? a + 2 * Math.PI : a];
+  };
+  const [r0, a0] = polar(BUCKET);
+  const [r1, a1] = polar(up);
+  const u = swing(run);
+  const r = lerp(r0, r1, u);
+  const a = lerp(a0, a1, u);
+  return { x: PIVOT.x + r * Math.cos(a), y: PIVOT.y + r * Math.sin(a) };
 }
 
 // ---- The choice of launchers, along the bottom of the aiming screen --------------------------

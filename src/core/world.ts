@@ -1,4 +1,4 @@
-import type { Body } from './physics';
+import { stepBody, type Body, type FlightMods } from './physics';
 import type { Rng } from './rng';
 import type { Tuning } from './tuning';
 
@@ -46,6 +46,10 @@ const GATE_CLEAR = 60;
 /** Seconds a picked-up coin takes to reach the pigeon. */
 export const COIN_FLY_TIME = 0.2;
 const COIN_SPACING = 4.5;
+/** Wider in the sky, where the view is zoomed out. */
+const SKY_COIN_SPACING = 9;
+/** Metres: the right edge of the screen while aiming. */
+const SKY_COIN_START = 62;
 
 export const createWorld = (rng: Rng, t: Tuning): World => ({
   rng,
@@ -68,7 +72,7 @@ export function extendWorld(w: World, x: number, t: Tuning): void {
   while (w.coinX < x + AHEAD) {
     w.coinX += rng.range(t.coinGapMin, t.coinGapMax);
     const n = rng.int(3, 6);
-    const low = rng.range(3, 27);
+    const low = rng.next() < t.highCoinChance ? rng.range(27, 70) : rng.range(3, 27);
     const arc = rng.range(0, 6);
     for (let i = 0; i < n; i++) {
       w.coins.push({ x: w.coinX + i * COIN_SPACING, y: low + Math.sin((i / (n - 1)) * Math.PI) * arc, gotT: null });
@@ -76,6 +80,32 @@ export function extendWorld(w: World, x: number, t: Tuning): void {
   }
   w.objects = w.objects.filter((o) => o.x > x - BEHIND);
   w.coins = w.coins.filter((c) => c.x > x - BEHIND && (c.gotT === null || c.gotT < COIN_FLY_TIME));
+}
+
+/**
+ * Lines the coming flight with coins, until the first landing: half the clusters are on the path,
+ * the others above or below it, for the gadgets to reach. They start beyond the edge of the screen.
+ */
+export function scatterSkyCoins(w: World, from: Body, mods: FlightMods, t: Tuning): void {
+  const { rng } = w;
+  const b = { ...from };
+  let left = 0; // coins still to place in the cluster
+  let offset = 0;
+  let travelled = 0;
+  let next = 0;
+  for (let i = 0; i < 60 * 60; i++) {
+    if (stepBody(b, 1 / 60, t, mods) !== null || b.y <= 0) return; // landed
+    travelled += Math.hypot(b.vx, b.vy) / 60;
+    if (b.x < SKY_COIN_START || travelled < next) continue;
+    if (left === 0) {
+      left = rng.int(4, 7);
+      offset = rng.next() < 0.5 ? rng.range(-3, 3) : rng.range(8, 20) * (rng.next() < 0.5 ? -1 : 1);
+    }
+    const y = b.y + t.pigeonCenter + offset;
+    if (y > 3) w.coins.push({ x: b.x, y, gotT: null });
+    left--;
+    next = travelled + (left > 0 ? SKY_COIN_SPACING : rng.range(t.skyCoinGapMin, t.skyCoinGapMax));
+  }
 }
 
 /** Applies the objects the body touches (mutates it). Returns the kinds met for the first time. */
