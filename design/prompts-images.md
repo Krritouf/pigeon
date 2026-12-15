@@ -337,8 +337,66 @@ Format : `--ar 3:1`
 
 ---
 
+## Étape 7 : la flèche, le drapeau et l'interface
+
+Chaque prompt est prêt à coller dans Midjourney, réglages compris. **Pour garder le style du jeu**, ajoute ton image
+`design/art/brut/Panneau de distance.png` comme référence de style (« Style Reference » sur le site, ou
+`--sref <lien de l'image>`). C'est la meilleure référence ici : elle a déjà le bois et les contours du jeu.
+
+Pour choisir parmi les propositions : l'objet entier dans l'image, bien droit, sans aucun texte ni
+ombre, sur un fond vraiment blanc. Les textes sont écrits par le jeu.
+
+### 7.1 La flèche de lancement (`fleche.png`)
+
+Une seule image suffit, **pleine et colorée**. Le jeu en fera la version vide et la remplira avec la force. Elle doit être bien horizontale : c'est le jeu qui la fait tourner.
+
+```
+A single chunky cartoon arrow pointing to the right, perfectly horizontal, flat side view. Thick tapered body, narrow rounded tail on the left growing wider toward a big bold rounded arrowhead on the right. Glossy enamel surface shading from golden yellow at the tail to orange to cherry red at the head, with a golden rim all around. Funfair game object, one single solid piece, no gaps, centered. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 3:1 --style raw --no text, letters, numbers, shadow
+```
+
+### 7.2 Le drapeau du record (`drapeau.png`)
+
+Le mât à gauche, le tissu vers la droite. Le tissu doit rester **vide** : le jeu écrit « RECORD » et la distance dessus, et le fait onduler.
+
+```
+A tall victory flag planted in the ground, side view. Straight wooden pole on the left, topped with a shiny golden ball, a small tuft of grass and two little stones at its foot. One large cherry red pennant with a golden trim flies to the right from the top of the pole, gently waving, ending in a swallow tail. The cloth is wide, smooth and completely blank. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 1:1 --style raw --no text, letters, numbers, shadow
+```
+
+### 7.3 La barre de force (`force.png`)
+
+La fente doit être **vide et sombre** : le jeu la remplit. La cloche doit être bien séparée du poteau, pour que je puisse la faire sonner.
+
+```
+A funfair high striker strength tester tower, straight front view, tall, narrow and perfectly vertical. Sturdy wooden post with golden bolts, a long straight empty vertical slot in dark brown running along its middle, a big shiny golden bell on top, a small blank cherry red plaque at the bottom. Symmetrical, the slot is completely empty with no marks, no hammer, no people. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 1:3 --style raw --no text, letters, numbers, shadow
+```
+
+### 7.4 Le grand panneau (`panneau-fin.png`)
+
+*Facultatif.* Pour la carte de fin d'essai. Le centre doit être **vide et clair** pour que les gains soient lisibles.
+
+```
+A large blank wooden game panel, straight front view, rectangular with rounded corners. Thick frame of warm orange wooden planks with golden bolts in the corners, two small red and yellow funfair pennants hanging from the top edge, wide smooth empty center in pale cream parchment color. Symmetrical, game user interface element, completely blank. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 3:2 --style raw --no text, letters, numbers, shadow
+```
+
+### 7.5 La carte de gadget (`carte.png`)
+
+*Facultatif.* Elle sert six fois dans l'écran des gadgets, donc elle doit rester simple.
+
+```
+A blank game shop card, straight front view, rectangular with rounded corners. Thin frame of warm orange wood with four small golden bolts, wide smooth empty center in pale cream color. Symmetrical, simple and clean, game user interface element, completely blank. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 3:2 --style raw --no text, letters, numbers, shadow
+```
+
+### 7.6 Le bouton (`bouton.png`)
+
+*Facultatif.* Le jeu l'étire à la bonne taille et en fait les variantes de couleur.
+
+```
+A single wide blank game button, straight front view, long rectangle with very rounded ends. Glossy golden yellow enamel surface with a soft highlight along the top, thin warm wooden rim. Symmetrical, plain smooth middle, game user interface element, completely blank. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 4:1 --style raw --no text, letters, numbers, shadow
+```
+
+---
+
 ## Ensuite
 
-Style cartoon lisse choisi. Commence par la fiche personnage (2.1) et montre-la-moi avant d'enchaîner : c'est
-elle qui servira de référence pour tout le reste. Dépose les images dans `design/art/brut/` et
-je m'occupe du détourage, du découpage et de l'animation.
+Dépose les images dans `design/art/brut/`, avec les noms indiqués, et je m'occupe du détourage, du
+découpage et de l'animation.

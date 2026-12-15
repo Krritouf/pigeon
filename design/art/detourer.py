@@ -51,6 +51,13 @@ OBJETS = [
     ("boue", "objet-mud", 0.24, 0.002, []),
     ("paille", "objet-hay", 0.18, 0.02, []),
     ("piece", "objet-piece", 0.08, 0.02, []),
+    # L'interface : draw.ts place ces images avec les coordonnées des originaux.
+    ("fleche", "ui-fleche", 0.28, 0.02, []),
+    ("drapeau", "ui-drapeau", 0.36, 0.02, []),
+    ("force", "ui-force", 0.42, 0.02, [(220, 160, 255, 260), (470, 160, 505, 260)]),
+    ("panneau-fin", "ui-panneau", 0.8, 0.02, []),
+    ("carte", "ui-carte", 0.46, 0.02, []),
+    ("bouton", "ui-bouton", 0.28, 0.02, []),
 ]
 # Les six médaillons de la planche d'icônes, de gauche à droite.
 ICONES = ["power", "gun", "helmet", "cape", "magnet", "glider"]
@@ -128,6 +135,48 @@ def enregistrer(img, facteur, nom):
     img.resize(taille, Image.LANCZOS).save(SORTIE / f"{nom}.webp", quality=90)
 
 
+def teinter(img, mesure, paliers, garder=None):
+    """Recolore : la mesure (0 à 255) de chaque pixel choisit sa couleur entre les paliers."""
+    def couleur(v):
+        for (a, ca), (b, cb) in zip(paliers, paliers[1:]):
+            if v <= b:
+                t = max(0, (v - a) / (b - a))
+                return tuple(round(x + (y - x) * t) for x, y in zip(ca, cb))
+        return paliers[-1][1]
+    table = [couleur(v) for v in range(256)]
+    out = Image.merge("RGB", [mesure.point([c[i] for c in table]) for i in range(3)])
+    if garder:
+        out = Image.composite(out, img.convert("RGB"), garder)
+    out.putalpha(img.getchannel("A"))
+    return out
+
+
+def variantes():
+    """La flèche vide, et les boutons rouge et gris, à partir des images déjà détourées."""
+    fleche = Image.open(SORTIE / "ui-fleche.webp").convert("RGBA")
+    r, v, _, _ = fleche.split()
+    enregistrer(teinter(fleche, Image.blend(r, v, 0.3), [
+        (100, (74, 24, 8)), (150, (176, 158, 138)), (184, (206, 190, 168)), (241, (240, 228, 205)), (255, (255, 255, 255)),
+    ]), 1, "ui-fleche-vide")
+
+    bouton = Image.open(SORTIE / "ui-bouton.webp").convert("RGBA")
+    w, h = bouton.size
+    gris = bouton.convert("L")
+    # L'intérieur seulement : ce qui est relié au centre sans franchir le contour sombre.
+    dedans = region(bytes(v > 75 for v in gris.tobytes()), bytearray(w * h), [h // 2 * w + w // 2], w, h)
+    masque = bytearray(w * h)
+    for i in dedans:
+        masque[i] = 255
+    masque = Image.frombytes("L", (w, h), bytes(masque))
+    sombre = (74, 24, 8)
+    enregistrer(teinter(bouton, gris, [
+        (40, sombre), (150, (178, 18, 40)), (205, (232, 44, 62)), (250, (255, 225, 220)),
+    ], masque), 1, "ui-bouton-rouge")
+    enregistrer(teinter(bouton, gris, [
+        (40, sombre), (150, (142, 134, 156)), (205, (185, 179, 196)), (250, (240, 238, 245)),
+    ], masque), 1, "ui-bouton-gris")
+
+
 def icones():
     """Découpe la planche en médaillons ronds (ils se touchent, donc on les sépare par leur cercle)."""
     img = Image.open(ICI / "brut" / "Icônes du marché.png").convert("RGB")
@@ -154,6 +203,7 @@ if __name__ == "__main__":
         img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", part_min, poches)
         vue = decouper(img, morceaux)
         enregistrer(vue.crop(vue.getchannel("A").getbbox()), facteur, nom)
+    variantes()
     icones()
     for pose, (facteur, part_min, poches) in POSES.items():
         img, morceaux = detourer(ICI / "brut" / f"pigeon-{pose}.png", part_min, poches)

@@ -97,14 +97,17 @@ function drawTitle(ctx: CanvasRenderingContext2D, v: View): void {
   ctx.restore();
 
   if (v.progress.record > 0) text(ctx, `Record : ${Math.floor(v.progress.record)} m`, 250, 654, 28, C.white, C.ink);
-  button(ctx, PLAY_BUTTON, 'Jouer', 34, C.cherry);
+  button(ctx, PLAY_BUTTON, 'Jouer', 34, 'ui-bouton-rouge');
 }
 
 function drawSoundButton(ctx: CanvasRenderingContext2D, muted: boolean): void {
   const { x, y, w, h } = SOUND_BUTTON;
-  button(ctx, SOUND_BUTTON, '', 1, muted ? C.locked : C.mustard);
+  button(ctx, SOUND_BUTTON, '', 1, muted ? 'ui-bouton-gris' : 'ui-bouton');
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2);
+  ctx.scale(0.8, 0.8);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = C.bark;
   // the loudspeaker
   ctx.beginPath();
   for (const [px, py] of [[-18, -6], [-10, -6], [0, -15], [0, 15], [-10, 6], [-18, 6]] as const) ctx.lineTo(px, py);
@@ -130,7 +133,7 @@ function drawPhase(ctx: CanvasRenderingContext2D, v: View): void {
   if (v.run.phase === 'aim' || v.run.phase === 'swing') drawAim(ctx, v);
   if (v.run.phase === 'aim') drawLauncherChoice(ctx, v);
   if (v.run.phase === 'end') drawEndCard(ctx, v);
-  if (v.run.phase === 'aim' || v.run.phase === 'end') button(ctx, MARKET_BUTTON, 'Gadgets', 26, C.mustard);
+  if (v.run.phase === 'aim' || v.run.phase === 'end') button(ctx, MARKET_BUTTON, 'Gadgets', 25, 'ui-bouton');
 }
 
 // ---- World ---------------------------------------------------------------------------------
@@ -177,18 +180,18 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
 
   drawFinish(ctx, v);
 
+  // record flag, behind the signs so that they stay readable
+  if (v.progress.record > 0) {
+    const [fx, fy] = worldToScreen(cam, v.progress.record, 0);
+    if (fx > -170 && fx < W + 40) flag(ctx, fx, fy, `${Math.floor(v.progress.record)} m`, v.time);
+  }
+
   // distance signs every 100 m
   const [from, to] = visibleRange(cam, 20);
   for (let m = Math.max(100, Math.ceil(from / 100) * 100); m <= to; m += 100) {
     if (m === tuning.finishDistance) continue; // the funfair gate stands there
     const [sx, sy] = worldToScreen(cam, m, 0);
     sign(ctx, sx, sy, `${m} m`);
-  }
-
-  // record flag
-  if (v.progress.record > 0) {
-    const [fx, fy] = worldToScreen(cam, v.progress.record, 0);
-    if (fx > -40 && fx < W + 40) flag(ctx, fx, fy);
   }
 }
 
@@ -254,19 +257,32 @@ function sign(ctx: CanvasRenderingContext2D, x: number, y: number, label: string
   text(ctx, label, x, y - h * 0.61, 24, C.white, C.ink);
 }
 
-function flag(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 3;
-  line(ctx, x, y, x, y - 90);
-  ctx.beginPath();
-  ctx.moveTo(x, y - 90);
-  ctx.lineTo(x + 40, y - 78);
-  ctx.lineTo(x, y - 66);
-  ctx.closePath();
-  ctx.fillStyle = C.mustard;
-  ctx.fill();
-  ctx.stroke();
-  text(ctx, 'RECORD', x + 4, y - 102, 14, C.white, C.ink);
+/** The record flag. All positions are pixels of design/art/brut/drapeau.png. */
+function flag(ctx: CanvasRenderingContext2D, x: number, y: number, label: string, time: number): void {
+  const img = loaded('ui-drapeau');
+  if (!img) return;
+  const box = { x: 109, y: 15, w: 1043, h: 1211 };
+  const clothX = 303; // the cloth is right of this,
+  const clothBottom = 640; // and above this
+  const px = img.naturalWidth / box.w; // image pixels per original pixel
+  const part = (sx: number, sy: number, w: number, h: number, dy = 0): void =>
+    ctx.drawImage(img, (sx - box.x) * px, (sy - box.y) * px, w * px, h * px, sx, sy + dy, w, h);
+  const wave = (cx: number): number => Math.sin(time * 5 - cx / 130) * 42 * ((cx - clothX) / 850);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(0.18, 0.18);
+  ctx.translate(-242, -1200); // the foot of the pole
+  part(box.x, box.y, clothX - box.x, box.h);
+  part(clothX, clothBottom, box.x + box.w - clothX, box.y + box.h - clothBottom);
+  // The cloth ripples: thin upright strips, each a little higher or lower, overlapping to hide the joints.
+  const strip = 11;
+  for (let cx = clothX; cx < box.x + box.w; cx += strip) {
+    const w = Math.min(strip + 4, box.x + box.w - cx);
+    part(cx, box.y, w, clothBottom - box.y, wave(cx));
+  }
+  text(ctx, 'RECORD', 600, 318 + wave(600), 100, C.gold, C.bark);
+  text(ctx, label, 600, 440 + wave(600), 112, C.white, C.bark);
+  ctx.restore();
 }
 
 function drawLauncher(ctx: CanvasRenderingContext2D, v: View): void {
@@ -362,55 +378,109 @@ function drawHud(ctx: CanvasRenderingContext2D, v: View): void {
 
 function drawAim(ctx: CanvasRenderingContext2D, v: View): void {
   const { run, tuning, cam } = v;
-
-  // the aim arrow, from the pigeon, longer as the gauge fills
   const q = run.phase === 'aim' ? gaugeNow(run, tuning) : run.power;
   const [sx, sy] = worldToScreen(cam, run.body.x, run.body.y);
-  const ox = sx;
-  const oy = sy - PIGEON_CENTER;
-  const a = (run.angle * Math.PI) / 180;
-  const len = 130 + 80 * q;
-  const tipX = ox + Math.cos(a) * len;
-  const tipY = oy - Math.sin(a) * len;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 12;
-  line(ctx, ox + Math.cos(a) * 66, oy - Math.sin(a) * 66, tipX, tipY);
-  ctx.strokeStyle = q >= tuning.sweetSpot ? C.mustard : C.white;
-  ctx.lineWidth = 6;
-  line(ctx, ox + Math.cos(a) * 66, oy - Math.sin(a) * 66, tipX, tipY);
-  ctx.lineCap = 'butt';
-  ctx.beginPath();
-  ctx.moveTo(tipX + Math.cos(a) * 18, tipY - Math.sin(a) * 18);
-  ctx.lineTo(tipX + Math.cos(a + 2.4) * 16, tipY - Math.sin(a + 2.4) * 16);
-  ctx.lineTo(tipX + Math.cos(a - 2.4) * 16, tipY - Math.sin(a - 2.4) * 16);
-  ctx.closePath();
-  ctx.fillStyle = q >= tuning.sweetSpot ? C.mustard : C.white;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  text(ctx, `${Math.round(run.angle)}°`, tipX + Math.cos(a) * 44, tipY - Math.sin(a) * 44, 20, C.white, C.ink);
-
-  // the power gauge, on the left
-  const gx = 20;
-  const gy = 180;
-  const gh = 300;
-  roundRect(ctx, gx, gy, 40, gh, 10);
-  ctx.fillStyle = 'rgba(27, 22, 38, 0.35)';
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(242, 182, 50, 0.5)';
-  ctx.fillRect(gx + 3, gy + 3, 34, (gh - 6) * (1 - tuning.sweetSpot));
-  const fill = (gh - 6) * q;
-  ctx.fillStyle = q >= tuning.sweetSpot ? C.mustard : C.cherry;
-  ctx.fillRect(gx + 3, gy + gh - 3 - fill, 34, fill);
-  text(ctx, 'FORCE', gx + 20, gy + gh + 22, 16, C.white, C.ink);
+  drawArrow(ctx, sx, sy - PIGEON_CENTER, run.angle, q, tuning.sweetSpot, v.time);
+  drawStriker(ctx, q, tuning.sweetSpot, v.time);
 
   const hint = run.holding ? 'Vise avec ton doigt, relâche pour frapper !' : 'Pose ton doigt et vise !';
   text(ctx, hint, W / 2, 160, 28, C.white, C.ink);
+}
+
+/**
+ * The aim arrow fills up with the power; its head lights up for a PARFAIT.
+ * Its positions are pixels of design/art/brut/fleche.png.
+ */
+function drawArrow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  q: number,
+  sweetSpot: number,
+  time: number,
+): void {
+  const full = loaded('ui-fleche');
+  const empty = loaded('ui-fleche-vide');
+  if (!full || !empty) return;
+  const box = { x: 82, y: 10, w: 1975, h: 708 };
+  const neck = 1440;
+  const perfect = q >= sweetSpot;
+  const tail = 66;
+  const k = 0.115 * (1 + 0.12 * q);
+  const tip = tail + box.w * k;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate((-angle * Math.PI) / 180);
+  if (perfect) ctx.translate(Math.sin(time * 60) * 2, 0);
+  ctx.save();
+  ctx.translate(tail, 0);
+  ctx.scale(k, k);
+  ctx.translate(-box.x, -364); // the axis of the arrow
+  ctx.drawImage(empty, box.x, box.y, box.w, box.h);
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, perfect ? box.w : (neck - box.x) * (q / sweetSpot), box.h);
+  ctx.clip();
+  ctx.drawImage(full, box.x, box.y, box.w, box.h);
+  ctx.restore();
+  if (perfect) {
+    star(ctx, tip - 50, -60, 11, C.gold);
+    star(ctx, tip + 10, -28, 8, C.white);
+    star(ctx, tip - 46, 60, 9, C.gold);
+  }
+  ctx.restore();
+
+  const a = (angle * Math.PI) / 180;
+  text(ctx, `${Math.round(angle)}°`, x + Math.cos(a) * (tip + 34), y - Math.sin(a) * (tip + 34), 24, C.white, C.bark);
+}
+
+/**
+ * The power gauge: a funfair high striker, whose bell rings for a PARFAIT.
+ * Its positions are pixels of design/art/brut/force.png.
+ */
+function drawStriker(ctx: CanvasRenderingContext2D, q: number, sweetSpot: number, time: number): void {
+  const img = loaded('ui-force');
+  if (!img) return;
+  const box = { x: 65, y: 9, w: 594, h: 2143 };
+  const slot = { x: 321, y: 420, w: 81, h: 1491 };
+  const headBottom = 385;
+  const middle = 362;
+  const px = img.naturalWidth / box.w;
+  const perfect = q >= sweetSpot;
+  ctx.save();
+  ctx.translate(10, 96);
+  ctx.scale(0.21, 0.21);
+  ctx.translate(-box.x, -box.y);
+  ctx.drawImage(img, 0, (headBottom - 20 - box.y) * px, img.naturalWidth, img.naturalHeight - (headBottom - 20 - box.y) * px,
+    box.x, headBottom - 20, box.w, box.h - (headBottom - 20 - box.y));
+  ctx.save();
+  if (perfect) {
+    ctx.translate(middle, headBottom);
+    ctx.rotate(Math.sin(time * 45) * 0.07);
+    ctx.translate(-middle, -headBottom);
+  }
+  ctx.drawImage(img, 0, 0, img.naturalWidth, (headBottom - box.y) * px, box.x, box.y, box.w, headBottom - box.y);
+  ctx.restore();
+
+  // the slot, filled from the bottom; its golden top is the PARFAIT zone
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(slot.x, slot.y, slot.w, slot.h, [40, 40, 0, 0]);
+  ctx.clip();
+  ctx.fillStyle = mix(C.bark, C.gold, 0.55);
+  ctx.fillRect(slot.x, slot.y, slot.w, slot.h * (1 - sweetSpot));
+  const paint = ctx.createLinearGradient(0, slot.y + slot.h, 0, slot.y);
+  paint.addColorStop(0, C.leaf);
+  paint.addColorStop(0.45, C.gold);
+  paint.addColorStop(0.85, C.cherry);
+  ctx.fillStyle = perfect ? C.gold : paint;
+  ctx.fillRect(slot.x, slot.y + slot.h * (1 - q), slot.w, slot.h * q);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.fillRect(slot.x + 14, slot.y + slot.h * (1 - q), 16, slot.h * q);
+  ctx.restore();
+
+  text(ctx, 'FORCE', middle, 2010, 86, C.white, C.bark);
+  ctx.restore();
 }
 
 function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
@@ -418,13 +488,13 @@ function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
     const c = launcherCell(i);
     const owned = isOwned(v.progress, l.id);
     const price = l.price(v.tuning);
-    roundRect(ctx, c.x, c.y, c.w, c.h, 10);
-    ctx.fillStyle = l.id === v.run.launcher ? C.mustard : C.white;
-    ctx.globalAlpha = owned || v.progress.money >= price ? 1 : 0.55;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = C.ink;
-    ctx.stroke();
+    ctx.globalAlpha = owned || v.progress.money >= price ? 1 : 0.6;
+    card(ctx, c);
+    if (l.id === v.run.launcher) {
+      roundRect(ctx, c.x + 7, c.y + 7, c.w - 14, c.h - 14, 7);
+      ctx.fillStyle = C.gold;
+      ctx.fill();
+    }
     const img = loaded(`lanceur-${l.id}-pret`);
     if (img) {
       const k = Math.min((c.w - 12) / img.naturalWidth, 52 / img.naturalHeight);
@@ -440,19 +510,14 @@ function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
 function drawEndCard(ctx: CanvasRenderingContext2D, v: View): void {
   const r = v.run.result;
   if (!r) return;
-  const x = W / 2 - 260;
-  const y = 170;
-  roundRect(ctx, x, y, 520, 300, 18);
-  ctx.fillStyle = C.white;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  text(ctx, `${r.distance} m`, W / 2, y + 60, 52, C.cherry, C.ink);
-  if (r.isRecord) text(ctx, 'NOUVEAU RECORD !', W / 2, y + 108, 24, C.mustard, C.ink);
+  const y = 130;
+  const img = loaded('ui-panneau');
+  if (img) ctx.drawImage(img, W / 2 - 310, y, 620, 400);
+  text(ctx, `${r.distance} m`, W / 2, y + 118, 56, C.cherry, C.bark);
+  if (r.isRecord) text(ctx, 'NOUVEAU RECORD !', W / 2, y + 168, 26, C.gold, C.bark);
   const lines = [`Distance : +${r.distancePay} $`, `Pièces : +${r.coinPay} $`, `Bonus record : +${r.recordPay} $`];
-  lines.forEach((l, i) => text(ctx, l, W / 2, y + 150 + i * 30, 20, C.ink, null));
-  text(ctx, `Total : +${r.total} $`, W / 2, y + 250, 28, C.mustard, C.ink);
+  lines.forEach((l, i) => text(ctx, l, W / 2, y + 208 + i * 30, 21, C.bark, null));
+  text(ctx, `Total : +${r.total} $`, W / 2, y + 318, 32, C.gold, C.bark);
   if (v.time % 1.2 < 0.8) text(ctx, 'Touche ou Espace pour relancer', W / 2, H - 40, 22, C.white, C.ink);
 }
 
@@ -468,29 +533,25 @@ function drawMarket(ctx: CanvasRenderingContext2D, v: View): void {
     const level = progress.levels[u.id];
     const maxed = level >= tuning.maxLevel;
     const price = priceOf(progress, u.id, tuning);
-    roundRect(ctx, c.x, c.y, c.w, c.h, 16);
-    ctx.fillStyle = C.white;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = C.ink;
-    ctx.stroke();
-    text(ctx, u.name, c.x + c.w / 2, c.y + 28, 24, C.ink, null);
+    card(ctx, c);
+    text(ctx, u.name, c.x + c.w / 2, c.y + 36, 23, C.bark, null);
     const img = loaded(`icone-${u.id}`);
-    if (img) ctx.drawImage(img, c.x + 18, c.y + 50, 110, 110);
-    text(ctx, u.desc, c.x + 144, c.y + 84, 18, C.ink, null, 'left');
+    if (img) ctx.drawImage(img, c.x + 24, c.y + 54, 104, 104);
+    text(ctx, u.desc, c.x + 138, c.y + 86, 17, C.bark, null, 'left');
     // one pip per level
     for (let n = 0; n < tuning.maxLevel; n++) {
-      roundRect(ctx, c.x + 144 + n * 22, c.y + 108, 17, 24, 4);
+      roundRect(ctx, c.x + 138 + n * 22, c.y + 108, 17, 24, 4);
       ctx.fillStyle = n < level ? C.mustard : C.locked;
       ctx.fill();
       ctx.lineWidth = 2;
+      ctx.strokeStyle = C.bark;
       ctx.stroke();
     }
     const label = maxed ? 'Niveau max' : `${price} $`;
     const buyable = !maxed && progress.money >= price;
-    button(ctx, { x: c.x + 18, y: c.y + 172, w: c.w - 36, h: 48 }, label, 24, buyable ? C.mustard : C.locked);
+    button(ctx, { x: c.x + 60, y: c.y + 162, w: c.w - 120, h: 52 }, label, 23, buyable ? 'ui-bouton' : 'ui-bouton-gris');
   }
-  button(ctx, PLAY_BUTTON, 'Jouer', 34, C.cherry);
+  button(ctx, PLAY_BUTTON, 'Jouer', 34, 'ui-bouton-rouge');
 }
 
 // ---- Small helpers -------------------------------------------------------------------------
@@ -530,14 +591,25 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 }
 
-function button(ctx: CanvasRenderingContext2D, r: Rect, label: string, size: number, color: string): void {
-  roundRect(ctx, r.x, r.y, r.w, r.h, 14);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  text(ctx, label, r.x + r.w / 2, r.y + r.h / 2, size, C.white, C.ink);
+type ButtonImage = 'ui-bouton' | 'ui-bouton-rouge' | 'ui-bouton-gris';
+
+function button(ctx: CanvasRenderingContext2D, r: Rect, label: string, size: number, image: ButtonImage): void {
+  const img = loaded(image);
+  if (img) {
+    // The round ends keep their shape, only the middle is stretched.
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const end = r.h / 2;
+    ctx.drawImage(img, ih / 2, 0, iw - ih, ih, r.x + end - 0.5, r.y, r.w - 2 * end + 1, r.h);
+    ctx.drawImage(img, 0, 0, ih / 2, ih, r.x, r.y, end, r.h);
+    ctx.drawImage(img, iw - ih / 2, 0, ih / 2, ih, r.x + r.w - end, r.y, end, r.h);
+  }
+  text(ctx, label, r.x + r.w / 2, r.y + r.h / 2, size, C.white, C.bark);
+}
+
+function card(ctx: CanvasRenderingContext2D, r: Rect): void {
+  const img = loaded('ui-carte');
+  if (img) ctx.drawImage(img, r.x, r.y, r.w, r.h);
 }
 
 function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string): void {
