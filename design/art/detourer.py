@@ -1,4 +1,4 @@
-"""Détoure le pigeon et les lanceurs (fond blanc) et les réduit pour le jeu.
+"""Détoure les images à fond blanc, prépare les décors, et les réduit pour le jeu.
 
 Usage : python design/art/detourer.py   (demande Pillow)
 Les tailles et les cadrages comptent : src/render/pigeon.ts et src/render/launchers.ts s'appuient dessus.
@@ -40,6 +40,11 @@ LANCEURS = {
     "grue": ("crane", 0.68, [(240, 138), (383, 263), (387, 383), (1581, 211), (1506, 275), (1743, 229),
                              (1791, 312), (1812, 369)]),
 }
+# Objets du décor : fichier, nom dans le jeu, facteur de taille, poches.
+OBJETS = [
+    ("arrivee", "arrivee", 1, [(30, 30, 840, 580), (1365, 190, 1620, 480), (1940, 300, 2110, 560)]),
+    ("Panneau de distance", "panneau", 0.22, []),
+]
 ECHELLE = 0.3
 BLANC = 225  # au-dessus, un pixel relié au bord est du fond
 
@@ -116,6 +121,15 @@ def enregistrer(img, facteur, nom):
 
 if __name__ == "__main__":
     SORTIE.mkdir(exist_ok=True)
+    for fichier, (id, *_) in LANCEURS.items():
+        # Les décors gardent leur fond : ils sont seulement compressés.
+        decor = ICI / "brut" / f"decor-{fichier.removesuffix('-corrige')}.png"
+        Image.open(decor).convert("RGB").save(SORTIE / f"decor-{id}.webp", quality=85)
+        print(f"decor-{id}")
+    for fichier, nom, facteur, poches in OBJETS:
+        img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", 0.02, poches)
+        vue = decouper(img, morceaux)
+        enregistrer(vue.crop(vue.getchannel("A").getbbox()), facteur, nom)
     for pose, (facteur, part_min, poches) in POSES.items():
         img, morceaux = detourer(ICI / "brut" / f"pigeon-{pose}.png", part_min, poches)
         enregistrer(decouper(img, morceaux), ECHELLE * facteur, f"pigeon-{pose}")

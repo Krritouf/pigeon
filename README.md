@@ -56,9 +56,9 @@ fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les chois
 (ou les touches 1 à 7). Puissances et prix sont dans `src/core/tuning.ts`.
 
 **Déjà en place :** les sept lanceurs, le vol, les rebonds, les tirs de confettis, le
-planeur, la fin d'essai avec gains et sauvegarde. Le pigeon et les lanceurs ont leurs images, dans `src/assets/` ;
+planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs et leurs décors ont leurs images, dans `src/assets/` ;
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
-`design/art/brut/`. Le décor est encore fait de formes provisoires.
+`design/art/brut/`.
 
 **Pas encore repris du prototype :** le marché des gadgets (la logique d'achat existe, l'écran non), les
 objets au sol, les pièces, les sons, l'écran titre, la fête foraine dessinée.

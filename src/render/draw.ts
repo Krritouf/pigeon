@@ -3,6 +3,7 @@ import { clamp } from '../core/math';
 import { isOwned, type Progress } from '../core/progress';
 import { gaugeNow, type Run } from '../core/run';
 import type { Tuning } from '../core/tuning';
+import { GROUNDS, backdropTiles } from './backdrop';
 import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
 import { loaded } from './images';
 import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
@@ -60,35 +61,50 @@ export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
 
 function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
   const { cam, run, tuning } = v;
-  const dusk = clamp(run.body.x / tuning.finishDistance, 0, 1);
-  const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  sky.addColorStop(0, mix(C.skyTop, C.duskTop, dusk));
-  sky.addColorStop(1, mix(C.skyLow, C.duskLow, dusk));
-  ctx.fillStyle = sky;
+  ctx.fillStyle = C.sky;
   ctx.fillRect(0, 0, W, H);
+  const img = loaded(`decor-${run.launcher}`);
+  if (img) {
+    const w = (img.naturalWidth * GROUND_Y) / img.naturalHeight;
+    // Not scaled by the zoom: far from the start, zooming would make the backdrop slide wildly.
+    for (const t of backdropTiles(cam.x * REST_SCALE, w, W)) {
+      ctx.save();
+      ctx.translate(t.mirrored ? t.x + w : t.x, 0);
+      if (t.mirrored) ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, w + 1, GROUND_Y); // 1 px over the next copy, against hairline gaps
+      ctx.restore();
+    }
+  }
 
-  ctx.fillStyle = C.sun;
-  ctx.beginPath();
-  ctx.arc(W - 200, 130 + dusk * 160, 56, 0, Math.PI * 2);
-  ctx.fill();
+  const ground = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  ground.addColorStop(0, GROUNDS[run.launcher]);
+  ground.addColorStop(1, mix(GROUNDS[run.launcher], C.ink, 0.35));
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
 
-  hills(ctx, cam, 0.08, 150, C.hillFar, 0.004, 1.7);
-  hills(ctx, cam, 0.2, 95, C.hillNear, 0.009, 4.1);
+  // evening falls with the distance
+  const dusk = clamp(run.body.x / tuning.finishDistance, 0, 1);
+  if (dusk > 0) {
+    ctx.save();
+    ctx.globalAlpha = dusk;
+    // An orange veil over the blue sky, which multiplying alone would turn grey.
+    const glow = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    glow.addColorStop(0, C.duskTop);
+    glow.addColorStop(1, C.duskLow);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, GROUND_Y);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = C.duskShade;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
 
-  // grass band then dirt
-  ctx.fillStyle = C.grass;
-  ctx.fillRect(0, GROUND_Y, W, 26);
-  ctx.fillStyle = C.dirt;
-  ctx.fillRect(0, GROUND_Y + 26, W, H - GROUND_Y - 26);
-  ctx.fillStyle = C.grassDark;
-  ctx.fillRect(0, GROUND_Y + 20, W, 6);
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 3;
-  line(ctx, 0, GROUND_Y, W, GROUND_Y);
+  drawFinish(ctx, v);
 
   // distance signs every 100 m
   const [from, to] = visibleRange(cam, 20);
   for (let m = Math.max(100, Math.ceil(from / 100) * 100); m <= to; m += 100) {
+    if (m === tuning.finishDistance) continue; // the funfair gate stands there
     const [sx, sy] = worldToScreen(cam, m, 0);
     sign(ctx, sx, sy, `${m} m`);
   }
@@ -100,39 +116,29 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
   }
 }
 
-function hills(
-  ctx: CanvasRenderingContext2D,
-  cam: Camera,
-  parallax: number,
-  height: number,
-  color: string,
-  freq: number,
-  phase: number,
-): void {
-  const off = cam.x * cam.scale * parallax;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, GROUND_Y);
-  for (let x = 0; x <= W; x += 16) {
-    const u = x + off;
-    const y = GROUND_Y - height * (0.55 + 0.3 * Math.sin(u * freq + phase) + 0.15 * Math.sin(u * freq * 2.7));
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(W, GROUND_Y);
-  ctx.closePath();
-  ctx.fill();
+/** The funfair gate: its arch stands on the finish line. */
+function drawFinish(ctx: CanvasRenderingContext2D, v: View): void {
+  const img = loaded('arrivee');
+  if (!img) return;
+  const [x, y] = worldToScreen(v.cam, v.tuning.finishDistance, 0);
+  const s = (v.cam.scale / REST_SCALE) * 0.63;
+  if (x - img.naturalWidth * s > W || x + img.naturalWidth * s < 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  // 1092 is the middle of the arch in the image, 414 px up the middle of its banner.
+  ctx.drawImage(img, -1092, -img.naturalHeight);
+  text(ctx, 'ARRIVÉE', 0, -414, 64, C.cherry, C.ink);
+  ctx.restore();
 }
 
 function sign(ctx: CanvasRenderingContext2D, x: number, y: number, label: string): void {
-  ctx.fillStyle = C.woodDark;
-  ctx.fillRect(x - 3, y - 54, 6, 54);
-  roundRect(ctx, x - 34, y - 78, 68, 28, 5);
-  ctx.fillStyle = C.wood;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.ink;
-  ctx.stroke();
-  text(ctx, label, x, y - 64, 16, C.white, C.ink);
+  const img = loaded('panneau');
+  if (!img) return;
+  const w = img.naturalWidth / 2;
+  const h = img.naturalHeight / 2;
+  ctx.drawImage(img, x - w / 2, y - h, w, h);
+  text(ctx, label, x, y - h * 0.61, 24, C.white, C.ink);
 }
 
 function flag(ctx: CanvasRenderingContext2D, x: number, y: number): void {
