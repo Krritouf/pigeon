@@ -39,7 +39,7 @@ function playRun(
   fireAt: number[] = [],
   maxSeconds = 300,
 ): { run: Run; events: RunEvent[] } {
-  const run = createRun(p, T);
+  const run = createRun(p, T, 1);
   const events: RunEvent[] = [];
   const shots = [...fireAt];
   let flyT = 0;
@@ -142,7 +142,7 @@ describe('launch', () => {
 describe('aiming with the finger', () => {
   it('the gauge runs only while the finger is down', () => {
     const p = freshProgress();
-    const run = createRun(p, T);
+    const run = createRun(p, T, 1);
     stepRun(run, STEP, idle, p, T);
     expect(run.holding).toBe(false);
     stepRun(run, STEP, holding(), p, T);
@@ -154,7 +154,7 @@ describe('aiming with the finger', () => {
 
   it('the finger sets the angle, kept within range', () => {
     const p = freshProgress();
-    const run = createRun(p, T);
+    const run = createRun(p, T, 1);
     stepRun(run, STEP, holding(50), p, T);
     expect(run.angle).toBe(50);
     stepRun(run, STEP, holding(120), p, T);
@@ -165,7 +165,7 @@ describe('aiming with the finger', () => {
 
   it('lifting the finger launches with the gauge at that moment', () => {
     const p = freshProgress();
-    const run = createRun(p, T);
+    const run = createRun(p, T, 1);
     const events: RunEvent[] = [];
     const steps = Math.round(T.gaugePeriod / 2 / STEP); // the top of the gauge
     stepRun(run, STEP, holding(40), p, T);
@@ -181,7 +181,7 @@ describe('aiming with the finger', () => {
 
   it('a very short touch is a slip and launches nothing', () => {
     const p = freshProgress();
-    const run = createRun(p, T);
+    const run = createRun(p, T, 1);
     stepRun(run, STEP, holding(), p, T);
     stepRun(run, STEP, holding(), p, T);
     const events = stepRun(run, STEP, idle, p, T);
@@ -217,7 +217,7 @@ describe('a whole run', () => {
   });
 
   it('a launcher not owned falls back to the bat', () => {
-    expect(createRun(withProgress({ launcher: 'golf' }), T).launcher).toBe('bat');
+    expect(createRun(withProgress({ launcher: 'golf' }), T, 1).launcher).toBe('bat');
   });
 
   it('the same inputs give the same distance (deterministic)', () => {

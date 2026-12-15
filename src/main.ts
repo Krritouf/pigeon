@@ -5,13 +5,14 @@ import { applyRun, buy, freshProgress, priceOf, takeLauncher, type Progress } fr
 import { createRng } from './core/rng';
 import { createRun, stepRun, type Run, type RunEvent, type RunInput } from './core/run';
 import { DEFAULT_TUNING, type Tuning } from './core/tuning';
+import type { ObjectKind } from './core/world';
 import { Input, type InputFrame } from './engine/input';
 import { FixedStepper, startLoop } from './engine/loop';
 import { loadProgress, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
 import { launcherAt } from './render/launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, isComingSoon, upgradeAt } from './render/market';
+import { MARKET_BUTTON, PLAY_BUTTON, upgradeAt } from './render/market';
 import { PIGEON_CENTER } from './render/pigeon';
 import { contains, createScreen, W } from './render/screen';
 
@@ -20,11 +21,19 @@ const STEP = 1 / 60;
 const END_CARD_LOCK = 0.6;
 /** Degrees per second the arrow keys turn the aim. */
 const KEY_AIM_SPEED = 60;
+const OBJECT_WORDS: Record<ObjectKind, string> = {
+  trampoline: 'BOING !',
+  spring: 'TCHOÏNG !',
+  fan: 'WHOOOSH !',
+  mud: 'BEURK !',
+  hay: 'PFFFT !',
+};
 const OUCH = ['AÏE !', 'OUILLE !', 'MON DOS !', 'OUCH !', 'MAMAN !', 'PAS LA TÊTE !', 'MES PLUMES !'];
 
 const params = new URLSearchParams(location.search);
 const tuning: Tuning = DEFAULT_TUNING;
 const fxRng = createRng(Date.now());
+const newSeed = (): number => fxRng.int(0, 2 ** 31 - 1);
 
 interface Game {
   progress: Progress;
@@ -44,11 +53,11 @@ interface Game {
 
 const game: Game = (() => {
   const progress = params.get('fresh') === '1' ? freshProgress() : loadProgress();
-  return { progress, run: createRun(progress, tuning), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false };
+  return { progress, run: createRun(progress, tuning, newSeed()), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false };
 })();
 
 function newRun(): void {
-  game.run = createRun(game.progress, tuning);
+  game.run = createRun(game.progress, tuning, newSeed());
   game.cam = createCamera();
   game.fx = createFx();
   game.endT = 0;
@@ -98,6 +107,13 @@ function onEvent(e: RunEvent): void {
         fx.bubble = { text: fxRng.pick(OUCH), t: 1.1 };
       }
       break;
+    case 'object':
+      fx.bubble = { text: OBJECT_WORDS[e.kind], t: 0.9 };
+      if (e.kind !== 'fan') {
+        fx.squashT = 0;
+        fx.squashAmp = 0.5;
+      }
+      break;
     case 'charge':
       fx.chargeT = 0;
       fx.bubble = { text: 'YOUHOU !', t: 0.7 };
@@ -123,7 +139,6 @@ function showMissing(price: number): void {
 }
 
 function buyUpgrade(id: UpgradeId): void {
-  if (isComingSoon(id)) return;
   const out = buy(game.progress, id, tuning);
   if (out.ok) {
     game.progress = out.progress;

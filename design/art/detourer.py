@@ -40,10 +40,17 @@ LANCEURS = {
     "grue": ("crane", 0.68, [(240, 138), (383, 263), (387, 383), (1581, 211), (1506, 275), (1743, 229),
                              (1791, 312), (1812, 369)]),
 }
-# Objets du décor : fichier, nom dans le jeu, facteur de taille, poches.
+# Décor : fichier, nom dans le jeu, facteur de taille, taille minimale des morceaux, poches.
 OBJETS = [
-    ("arrivee", "arrivee", 1, [(30, 30, 840, 580), (1365, 190, 1620, 480), (1940, 300, 2110, 560)]),
-    ("Panneau de distance", "panneau", 0.22, []),
+    ("arrivee", "arrivee", 1, 0.02, [(30, 30, 840, 580), (1365, 190, 1620, 480), (1940, 300, 2110, 560)]),
+    ("Panneau de distance", "panneau", 0.22, 0.02, []),
+    ("trampoline", "objet-trampoline", 0.22, 0.02, []),
+    ("ressort", "objet-spring", 0.16, 0.02, [(577, 500), (746, 637), (785, 795), (653, 977)]),
+    # on garde le vent du ventilateur et les éclaboussures de la boue
+    ("ventilateur", "objet-fan", 0.2, 0.005, [(767, 1053), (320, 1050), (502, 1086)]),
+    ("boue", "objet-mud", 0.24, 0.002, []),
+    ("paille", "objet-hay", 0.18, 0.02, []),
+    ("piece", "objet-piece", 0.08, 0.02, []),
 ]
 # Les six médaillons de la planche d'icônes, de gauche à droite.
 ICONES = ["power", "gun", "helmet", "cape", "magnet", "glider"]
@@ -143,8 +150,8 @@ if __name__ == "__main__":
         decor = ICI / "brut" / f"decor-{fichier.removesuffix('-corrige')}.png"
         Image.open(decor).convert("RGB").save(SORTIE / f"decor-{id}.webp", quality=85)
         print(f"decor-{id}")
-    for fichier, nom, facteur, poches in OBJETS:
-        img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", 0.02, poches)
+    for fichier, nom, facteur, part_min, poches in OBJETS:
+        img, morceaux = detourer(ICI / "brut" / f"{fichier}.png", part_min, poches)
         vue = decouper(img, morceaux)
         enregistrer(vue.crop(vue.getchannel("A").getbbox()), facteur, nom)
     icones()

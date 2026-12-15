@@ -56,14 +56,18 @@ fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les chois
 (ou les touches 1 à 7). Puissances et prix sont dans `src/core/tuning.ts`.
 
 **Les gadgets :** le bouton « Gadgets » (ou M), avant un lancer ou à la fin d'un essai, ouvre l'écran
-d'achat. Les touches 1 à 6 achètent, M ou Échap relance. L'aimant attend les pièces.
+d'achat. Les touches 1 à 6 achètent, M ou Échap relance.
 
-**Déjà en place :** les sept lanceurs, l'écran des gadgets, le vol, les rebonds, les tirs de confettis, le
-planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs et leurs décors ont leurs images, dans `src/assets/` ;
+**Au sol et en l'air :** le trampoline, le ressort et le ventilateur relancent le pigeon, la boue et
+la botte de foin le freinent. Les pièces se ramassent en vol, de plus loin avec l'aimant. Leur place
+change à chaque essai (`src/core/world.ts`).
+
+**Déjà en place :** les sept lanceurs, l'écran des gadgets, le vol, les rebonds, les objets au sol, les pièces, les tirs de confettis, le
+planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs, les objets et les décors ont leurs images, dans `src/assets/` ;
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
 `design/art/brut/`.
 
-**Pas encore repris du prototype :** les objets au sol, les pièces, les sons, l'écran titre.
+**Pas encore repris du prototype :** les sons, l'écran titre.
 
 ## Le prototype en bref
 

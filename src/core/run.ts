@@ -3,7 +3,9 @@ import { settleRun, type RunResult } from './economy';
 import { DEG, clamp, lerp, tri } from './math';
 import { flightMods, isAtRest, stepBody, type Body } from './physics';
 import { isOwned, type Progress } from './progress';
+import { createRng } from './rng';
 import type { Tuning } from './tuning';
+import { createWorld, extendWorld, meetObjects, pickCoins, type ObjectKind, type World } from './world';
 
 /**
  * One try, from aiming to the pigeon stopping. Pure game logic: no drawing, no sound, no DOM.
@@ -29,6 +31,7 @@ export type RunEvent =
   | { readonly type: 'swing'; readonly launcher: LauncherId }
   | { readonly type: 'launch'; readonly launcher: LauncherId; readonly speed: number; readonly perfect: boolean }
   | { readonly type: 'bounce'; readonly speed: number; readonly hard: boolean }
+  | { readonly type: 'object'; readonly kind: ObjectKind }
   | { readonly type: 'charge' }
   | { readonly type: 'charge-empty' }
   | { readonly type: 'finish' }
@@ -48,6 +51,7 @@ export interface Run {
   perfect: boolean;
   swingT: number;
   readonly body: Body;
+  readonly world: World;
   time: number;
   charges: number;
   glideFuel: number;
@@ -59,8 +63,11 @@ export interface Run {
   result: RunResult | null;
 }
 
-export function createRun(p: Progress, t: Tuning): Run {
+/** The seed decides where the objects and the coins are. */
+export function createRun(p: Progress, t: Tuning, seed: number): Run {
   const id = isOwned(p, p.launcher) ? p.launcher : 'bat';
+  const world = createWorld(createRng(seed), t);
+  extendWorld(world, 0, t);
   return {
     phase: 'aim',
     launcher: id,
@@ -71,6 +78,7 @@ export function createRun(p: Progress, t: Tuning): Run {
     perfect: false,
     swingT: 0,
     body: { x: 0, y: 1, vx: 0, vy: 0 },
+    world,
     time: 0,
     charges: p.levels.gun * t.gunPer,
     glideFuel: p.levels.glider * t.gliderPer,
@@ -185,6 +193,13 @@ function stepFly(r: Run, dt: number, input: RunInput, p: Progress, t: Tuning, ev
     if (impact > t.bumpImpact) r.hardLandings++;
     events.push({ type: 'bounce', speed: impact, hard });
   }
+
+  for (const kind of meetObjects(r.world, b, dt, t)) {
+    if (kind === 'trampoline' || kind === 'spring') r.bounces++;
+    events.push({ type: 'object', kind });
+  }
+  r.coins += pickCoins(r.world, b, dt, p.levels.magnet, t);
+  extendWorld(r.world, b.x, t);
 
   if (!r.crossedFinish && b.x >= t.finishDistance) {
     r.crossedFinish = true;

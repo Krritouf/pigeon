@@ -40,6 +40,31 @@ export const DEFAULT_TUNING = {
   coinValue: 5,
   recordBonus: 0.5, // $ per metre beyond the old record
 
+  // Ground objects: widths and heights are in world.ts, with the drawings they follow
+  objectStart: 15, // m before the first gap
+  objectGapMin: 35, // m between two objects
+  objectGapMax: 110,
+  bonusChance: 0.7, // share of objects that help
+  trampKeep: 1.1, // share of vertical speed given back by a trampoline
+  trampUp: 18, // m/s upwards at least, off a trampoline
+  trampForward: 1.15, // forward speed multiplier off a trampoline
+  springUp: 26, // m/s upwards off a spring
+  springForward: 14, // m/s forwards added by a spring
+  fanLift: 60, // m/s² upwards in a fan's wind
+  fanPush: 25, // m/s² forwards in a fan's wind
+  fanHeight: 20, // m, how high the wind reaches
+  mudKeep: 0.4, // share of forward speed kept in mud
+  mudFriction: 9, // m/s² on top of the slide friction
+  hayKeep: 0.5, // share of forward speed kept in a haystack
+  hayUp: 2, // m/s upwards at least, off a haystack
+
+  // Coins
+  coinStart: 0, // m before the first gap
+  coinGapMin: 45, // m between two clusters
+  coinGapMax: 135,
+  coinReach: 4.5, // m from the pigeon's centre, before the magnet
+  pigeonCenter: 3.5, // m, the pigeon's centre above his feet
+
   // Gadgets in flight
   chargeKickX: 9, // m/s forwards per confetti shot
   chargeKickY: 15, // m/s upwards per confetti shot

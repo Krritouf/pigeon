@@ -3,11 +3,12 @@ import { clamp } from '../core/math';
 import { isOwned, priceOf, type Progress } from '../core/progress';
 import { gaugeNow, type Run } from '../core/run';
 import type { Tuning } from '../core/tuning';
+import { COIN_FLY_TIME, OBJECT_SIZE } from '../core/world';
 import { GROUNDS, backdropTiles } from './backdrop';
 import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
 import { loaded } from './images';
 import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, isComingSoon, upgradeCard } from './market';
+import { MARKET_BUTTON, PLAY_BUTTON, upgradeCard } from './market';
 import { C, mix } from './palette';
 import { PIGEON_CENTER, PIGEON_SCALE, POSES, headOf, pigeonPose } from './pigeon';
 import { H, W, type Rect } from './screen';
@@ -51,7 +52,9 @@ const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
 
 export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
   drawWorld(ctx, v);
+  drawObjects(ctx, v);
   drawLauncher(ctx, v);
+  drawCoins(ctx, v);
   drawPigeon(ctx, v);
   if (v.market) {
     drawMarket(ctx, v);
@@ -125,6 +128,43 @@ function drawWorld(ctx: CanvasRenderingContext2D, v: View): void {
   if (v.progress.record > 0) {
     const [fx, fy] = worldToScreen(cam, v.progress.record, 0);
     if (fx > -40 && fx < W + 40) flag(ctx, fx, fy);
+  }
+}
+
+function drawObjects(ctx: CanvasRenderingContext2D, v: View): void {
+  const [from, to] = visibleRange(v.cam, 10);
+  for (const o of v.run.world.objects) {
+    if (o.x < from || o.x > to) continue;
+    const img = loaded(`objet-${o.kind}`);
+    if (!img) continue;
+    const [x, y] = worldToScreen(v.cam, o.x, 0);
+    const s = (OBJECT_SIZE[o.kind].w * v.cam.scale) / img.naturalWidth;
+    const h = img.naturalHeight * s;
+    // Squashed by the pigeon, then springs back. The puddle lies flat across the ground line.
+    const wobble = o.usedT !== null && o.kind !== 'mud' ? Math.exp(-o.usedT * 6) * Math.cos(o.usedT * 25) * 0.35 : 0;
+    const sink = o.kind === 'mud' ? h * 0.5 : 0.5 * v.cam.scale;
+    ctx.drawImage(img, x - (img.naturalWidth * s) / 2, y + sink - h * (1 - wobble), img.naturalWidth * s, h * (1 - wobble));
+  }
+}
+
+function drawCoins(ctx: CanvasRenderingContext2D, v: View): void {
+  const img = loaded('objet-piece');
+  if (!img) return;
+  const { cam, run, tuning } = v;
+  const [from, to] = visibleRange(cam, 10);
+  const size = Math.max(18, 3.4 * cam.scale);
+  for (const c of run.world.coins) {
+    if (c.x < from || c.x > to) continue;
+    // Once picked up, it flies to the pigeon.
+    const k = c.gotT === null ? 0 : Math.min(1, c.gotT / COIN_FLY_TIME);
+    const [x, y] = worldToScreen(
+      cam,
+      c.x + (run.body.x - c.x) * k,
+      c.y + (run.body.y + tuning.pigeonCenter - c.y) * k,
+    );
+    const d = size * (1 - k * 0.6);
+    const w = (d * img.naturalWidth) / img.naturalHeight;
+    ctx.drawImage(img, x - w / 2, y - d / 2 + Math.sin(v.time * 4 + c.x) * 3, w, d);
   }
 }
 
@@ -246,6 +286,9 @@ function drawHud(ctx: CanvasRenderingContext2D, v: View): void {
   text(ctx, `Record : ${Math.floor(v.progress.record)} m`, W / 2, 92, 20, C.white, C.ink);
   text(ctx, `${v.progress.money} $`, W - 30, 44, 30, C.mustard, C.ink, 'right');
   if (v.run.phase !== 'fly') return;
+  const coin = loaded('objet-piece');
+  if (coin) ctx.drawImage(coin, W / 2 - 36, 112, 27, 32);
+  text(ctx, `${v.run.coins}`, W / 2 + 2, 129, 24, C.mustard, C.ink, 'left');
   if (v.progress.levels.glider > 0) {
     text(ctx, `Planeur : ${v.run.glideFuel.toFixed(1)} s`, 30, 44, 22, C.white, C.ink, 'left');
     text(ctx, 'maintiens à gauche', 30, 72, 16, C.white, C.ink, 'left');
@@ -362,7 +405,6 @@ function drawMarket(ctx: CanvasRenderingContext2D, v: View): void {
   for (const [i, u] of UPGRADES.entries()) {
     const c = upgradeCard(i);
     const level = progress.levels[u.id];
-    const soon = isComingSoon(u.id);
     const maxed = level >= tuning.maxLevel;
     const price = priceOf(progress, u.id, tuning);
     roundRect(ctx, c.x, c.y, c.w, c.h, 16);
@@ -383,8 +425,8 @@ function drawMarket(ctx: CanvasRenderingContext2D, v: View): void {
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-    const label = soon ? 'Bientôt' : maxed ? 'Niveau max' : `${price} $`;
-    const buyable = !soon && !maxed && progress.money >= price;
+    const label = maxed ? 'Niveau max' : `${price} $`;
+    const buyable = !maxed && progress.money >= price;
     button(ctx, { x: c.x + 18, y: c.y + 172, w: c.w - 36, h: 48 }, label, 24, buyable ? C.mustard : C.locked);
   }
   button(ctx, PLAY_BUTTON, 'Jouer', 34, C.cherry);

@@ -7,9 +7,6 @@ export const MARKET_BUTTON: Rect = { x: 20, y: 20, w: 170, h: 60 };
 /** Leaves the market and starts a run. */
 export const PLAY_BUTTON: Rect = { x: W / 2 - 150, y: 618, w: 300, h: 72 };
 
-/** shortcut: the magnet cannot be bought while there are no coins to pick up; remove with the coins. */
-export const isComingSoon = (id: UpgradeId): boolean => id === 'magnet';
-
 const COLS = 3;
 const CARD_W = 340;
 const CARD_H = 234;
