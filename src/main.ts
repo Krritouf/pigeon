@@ -1,7 +1,7 @@
 import { LAUNCHERS, UPGRADES, launcher, tunedFor, type LauncherId, type UpgradeId } from './core/catalog';
 import { clamp } from './core/math';
 import { aimAngleTowards } from './core/aim';
-import { applyRun, buy, freshProgress, priceOf, takeLauncher, type Progress } from './core/progress';
+import { applyRun, buy, freshProgress, isOwned, priceOf, takeLauncher, type Progress } from './core/progress';
 import { createRng } from './core/rng';
 import { createRun, stepRun, type Run, type RunEvent, type RunInput } from './core/run';
 import { DEFAULT_TUNING, type Tuning } from './core/tuning';
@@ -150,6 +150,8 @@ function onEvent(e: RunEvent): void {
       saveProgress(game.progress);
       break;
     case 'aim-start':
+      fx.peek = null; // aiming goes on with the launcher in hand
+      break;
     case 'aim-cancel':
     case 'swing':
       break;
@@ -185,8 +187,17 @@ function stepMarket(f: InputFrame): void {
   if (f.taps.some((p) => contains(PLAY_BUTTON, p)) || f.keys.has('Escape') || f.keys.has('KeyM')) newRun();
 }
 
-/** Takes the launcher, buying it if needed, and starts over with it. */
+/**
+ * Takes the launcher and starts over with it. One not owned yet is first shown with its trait and
+ * price: choosing it again while it is shown buys it.
+ */
 function chooseLauncher(id: LauncherId): void {
+  const price = launcher(id).price(tuning);
+  if (!isOwned(game.progress, id) && game.progress.money >= price && game.fx.peek?.id !== id) {
+    game.fx.peek = { id, t: 5 };
+    game.armed = false; // this touch must not start aiming
+    return;
+  }
   const next = takeLauncher(game.progress, id, tuning);
   if (next) {
     if (next.money < game.progress.money) sounds.cash();
@@ -194,7 +205,7 @@ function chooseLauncher(id: LauncherId): void {
     saveProgress(next);
     newRun();
   } else {
-    showMissing(launcher(id).price(tuning));
+    showMissing(price);
     game.fx.peek = { id, t: 3 };
     game.armed = false; // this touch must not start aiming
   }

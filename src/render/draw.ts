@@ -390,10 +390,14 @@ function drawAim(ctx: CanvasRenderingContext2D, v: View): void {
   drawArrow(ctx, sx, sy - PIGEON_CENTER, run.angle, q, tuning.sweetSpot, v.time);
   drawStriker(ctx, q, tuning.sweetSpot, v.time);
 
-  const hint = run.holding ? 'Vise avec ton doigt, relâche pour frapper !' : 'Pose ton doigt et vise !';
-  text(ctx, hint, W / 2, 160, 28, C.white, C.ink);
-  // the launcher in hand, or the one too expensive that was just touched
+  // the launcher in hand, or the one that was just touched without owning it
   const shown = launcher(v.fx.peek?.id ?? run.launcher);
+  const hint = run.holding
+    ? 'Vise avec ton doigt, relâche pour frapper !'
+    : toConfirm(v) === shown.id
+      ? `Touche encore pour acheter (${shown.price(tuning)} $)`
+      : 'Pose ton doigt et vise !';
+  text(ctx, hint, W / 2, 160, 28, C.white, C.ink);
   text(ctx, `${shown.name} : ${shown.trait}`, W / 2, 198, 22, C.gold, C.bark);
 }
 
@@ -493,6 +497,12 @@ function drawStriker(ctx: CanvasRenderingContext2D, q: number, sweetSpot: number
   ctx.restore();
 }
 
+/** The launcher that one more touch would buy. */
+function toConfirm(v: View): LauncherId | null {
+  const id = v.fx.peek?.id;
+  return id && v.progress.money >= launcher(id).price(v.tuning) ? id : null;
+}
+
 function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
   for (const [i, l] of LAUNCHERS.entries()) {
     const c = launcherCell(i);
@@ -500,7 +510,7 @@ function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
     const price = l.price(v.tuning);
     ctx.globalAlpha = owned || v.progress.money >= price ? 1 : 0.6;
     card(ctx, c);
-    if (l.id === v.run.launcher) {
+    if (l.id === (toConfirm(v) ?? v.run.launcher)) {
       roundRect(ctx, c.x + 7, c.y + 7, c.w - 14, c.h - 14, 7);
       ctx.fillStyle = C.gold;
       ctx.fill();
@@ -513,7 +523,7 @@ function drawLauncherChoice(ctx: CanvasRenderingContext2D, v: View): void {
       ctx.drawImage(img, c.x + (c.w - w) / 2, c.y + 4 + 52 - h, w, h);
     }
     ctx.globalAlpha = 1;
-    text(ctx, owned ? l.name : `${price} $`, c.x + c.w / 2, c.y + 68, 17, owned ? C.white : C.mustard, C.ink);
+    text(ctx, owned ? l.name : l.id === toConfirm(v) ? 'Acheter ?' : `${price} $`, c.x + c.w / 2, c.y + 68, 17, owned || l.id === toConfirm(v) ? C.white : C.mustard, C.ink);
   }
 }
 
