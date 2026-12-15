@@ -62,12 +62,15 @@ d'achat. Les touches 1 à 6 achètent, M ou Échap relance.
 la botte de foin le freinent. Les pièces se ramassent en vol, de plus loin avec l'aimant. Leur place
 change à chaque essai (`src/core/world.ts`).
 
-**Déjà en place :** les sept lanceurs, l'écran des gadgets, le vol, les rebonds, les objets au sol, les pièces, les tirs de confettis, le
+**Les sons :** tous fabriqués par le navigateur (`src/engine/audio.ts`), sans fichier. Le bouton
+haut-parleur en bas à droite (ou S) les coupe, et le choix est gardé.
+
+**Déjà en place :** les sept lanceurs, l'écran des gadgets, le vol, les rebonds, les objets au sol, les pièces, les sons, les tirs de confettis, le
 planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs, les objets et les décors ont leurs images, dans `src/assets/` ;
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
 `design/art/brut/`.
 
-**Pas encore repris du prototype :** les sons, l'écran titre.
+**Pas encore repris du prototype :** l'écran titre.
 
 ## Le prototype en bref
 

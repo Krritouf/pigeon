@@ -8,7 +8,7 @@ import { GROUNDS, backdropTiles } from './backdrop';
 import { GROUND_Y, REST_SCALE, visibleRange, worldToScreen, type Camera } from './camera';
 import { loaded } from './images';
 import { LAUNCHER_SCALE, STANCES, hasHit, launcherCell, pigeonOffset } from './launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, upgradeCard } from './market';
+import { MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeCard } from './market';
 import { C, mix } from './palette';
 import { PIGEON_CENTER, PIGEON_SCALE, POSES, headOf, pigeonPose } from './pigeon';
 import { H, W, type Rect } from './screen';
@@ -46,6 +46,7 @@ export interface View {
   readonly time: number;
   /** The gadget market is open. */
   readonly market: boolean;
+  readonly muted: boolean;
 }
 
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
@@ -62,7 +63,34 @@ export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
     drawHud(ctx, v);
     drawPhase(ctx, v);
   }
+  drawSoundButton(ctx, v.muted);
   if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
+}
+
+function drawSoundButton(ctx: CanvasRenderingContext2D, muted: boolean): void {
+  const { x, y, w, h } = SOUND_BUTTON;
+  button(ctx, SOUND_BUTTON, '', 1, muted ? C.locked : C.mustard);
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  // the loudspeaker
+  ctx.beginPath();
+  for (const [px, py] of [[-18, -6], [-10, -6], [0, -15], [0, 15], [-10, 6], [-18, 6]] as const) ctx.lineTo(px, py);
+  ctx.closePath();
+  ctx.fillStyle = C.white;
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineCap = 'round';
+  if (muted) {
+    line(ctx, 7, -7, 19, 7);
+    line(ctx, 19, -7, 7, 7);
+  } else {
+    for (const r of [8, 16]) {
+      ctx.beginPath();
+      ctx.arc(2, 0, r, -0.8, 0.8);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function drawPhase(ctx: CanvasRenderingContext2D, v: View): void {

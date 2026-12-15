@@ -8,17 +8,20 @@ import { DEFAULT_TUNING, type Tuning } from './core/tuning';
 import type { ObjectKind } from './core/world';
 import { Input, type InputFrame } from './engine/input';
 import { FixedStepper, startLoop } from './engine/loop';
-import { loadProgress, saveProgress } from './engine/storage';
+import { setMuted, sounds, unlockAudio } from './engine/audio';
+import { loadMuted, loadProgress, saveMuted, saveProgress } from './engine/storage';
 import { createCamera, followCamera, worldToScreen, type Camera } from './render/camera';
 import { createFx, drawFrame, stepFx, type Fx } from './render/draw';
 import { launcherAt } from './render/launchers';
-import { MARKET_BUTTON, PLAY_BUTTON, upgradeAt } from './render/market';
+import { MARKET_BUTTON, PLAY_BUTTON, SOUND_BUTTON, upgradeAt } from './render/market';
 import { PIGEON_CENTER } from './render/pigeon';
 import { contains, createScreen, W } from './render/screen';
 
 const STEP = 1 / 60;
 /** Seconds the end card stays before a press can start the next run. */
 const END_CARD_LOCK = 0.6;
+/** Seconds within which the next coin sounds one note higher. */
+const COIN_STREAK_TIME = 0.7;
 /** Degrees per second the arrow keys turn the aim. */
 const KEY_AIM_SPEED = 60;
 const OBJECT_WORDS: Record<ObjectKind, string> = {
@@ -49,12 +52,18 @@ interface Game {
   armed: boolean;
   /** The gadget market is open, between two runs. */
   market: boolean;
+  muted: boolean;
+  /** Coins picked up in a row, and when the last one was. */
+  coinStreak: number;
+  coinAt: number;
 }
 
 const game: Game = (() => {
   const progress = params.get('fresh') === '1' ? freshProgress() : loadProgress();
-  return { progress, run: createRun(progress, tuning, newSeed()), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false };
+  return { progress, run: createRun(progress, tuning, newSeed()), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false, muted: loadMuted(), coinStreak: 0, coinAt: -9 };
 })();
+
+setMuted(game.muted);
 
 function newRun(): void {
   game.run = createRun(game.progress, tuning, newSeed());
@@ -97,17 +106,25 @@ function onEvent(e: RunEvent): void {
     case 'launch':
       fx.hitT = 0;
       fx.bubble = { text: 'WAAAAH !', t: 1.1 };
-      if (e.perfect) fx.banner = { text: 'PARFAIT !', t: 1.2 };
+      sounds.hit(e.launcher);
+      sounds.squawk(1.2);
+      if (e.perfect) {
+        fx.banner = { text: 'PARFAIT !', t: 1.2 };
+        sounds.perfect();
+      }
       break;
     case 'bounce':
       fx.squashT = 0;
       fx.squashAmp = clamp(e.speed / 28, 0.25, 1);
+      sounds.thud(fx.squashAmp);
       if (e.hard) {
+        sounds.squawk(fxRng.range(0.8, 1.2));
         fx.dizzy = 1.4;
         fx.bubble = { text: fxRng.pick(OUCH), t: 1.1 };
       }
       break;
     case 'object':
+      sounds.meet(e.kind);
       fx.bubble = { text: OBJECT_WORDS[e.kind], t: 0.9 };
       if (e.kind !== 'fan') {
         fx.squashT = 0;
@@ -115,13 +132,17 @@ function onEvent(e: RunEvent): void {
       }
       break;
     case 'charge':
+      sounds.confetti();
       fx.chargeT = 0;
       fx.bubble = { text: 'YOUHOU !', t: 0.7 };
       break;
     case 'finish':
+      sounds.fanfare();
       fx.banner = { text: 'LA FÊTE FORAINE !', t: 2.5 };
       break;
     case 'end':
+      if (e.result.isRecord) sounds.record();
+      else sounds.coo();
       fx.dizzy = 99;
       game.progress = applyRun(game.progress, e.result);
       saveProgress(game.progress);
@@ -129,18 +150,22 @@ function onEvent(e: RunEvent): void {
     case 'aim-start':
     case 'aim-cancel':
     case 'swing':
+      break;
     case 'charge-empty':
+      sounds.nope();
       break;
   }
 }
 
 function showMissing(price: number): void {
+  sounds.nope();
   game.fx.banner = { text: `Il te manque ${price - game.progress.money} $`, t: 1.2 };
 }
 
 function buyUpgrade(id: UpgradeId): void {
   const out = buy(game.progress, id, tuning);
   if (out.ok) {
+    sounds.cash();
     game.progress = out.progress;
     saveProgress(out.progress);
   } else if (out.reason === 'too-poor') {
@@ -162,6 +187,7 @@ function stepMarket(f: InputFrame): void {
 function chooseLauncher(id: LauncherId): void {
   const next = takeLauncher(game.progress, id, tuning);
   if (next) {
+    if (next.money < game.progress.money) sounds.cash();
     game.progress = next;
     saveProgress(next);
     newRun();
@@ -171,9 +197,28 @@ function chooseLauncher(id: LauncherId): void {
   }
 }
 
-function step(dt: number, f: InputFrame): void {
+function toggleSound(): void {
+  game.muted = !game.muted;
+  setMuted(game.muted);
+  saveMuted(game.muted);
+  sounds.cash(); // heard only when the sound comes back
+}
+
+function step(dt: number, frame: InputFrame): void {
   game.time += dt;
   const run = game.run;
+  let f = frame;
+
+  // Not while aiming: a second finger there would disturb the shot.
+  if (!run.holding) {
+    const taps = f.taps.filter((p) => !contains(SOUND_BUTTON, p));
+    const tapped = taps.length < f.taps.length;
+    if (tapped || f.keys.has('KeyS')) toggleSound();
+    if (tapped) {
+      f = { ...f, taps };
+      game.armed = false; // this touch must not start aiming
+    }
+  }
 
   if (game.market) {
     stepMarket(f);
@@ -202,7 +247,13 @@ function step(dt: number, f: InputFrame): void {
     return;
   }
 
+  const coins = run.coins;
   for (const e of stepRun(run, dt, toRunInput(f, run), game.progress, tuning)) onEvent(e);
+  if (run.coins > coins) {
+    game.coinStreak = game.time - game.coinAt < COIN_STREAK_TIME ? game.coinStreak + 1 : 0;
+    game.coinAt = game.time;
+    sounds.coin(game.coinStreak);
+  }
   if (run.phase !== 'aim' && run.phase !== 'swing') followCamera(game.cam, run.body, dt);
   stepFx(game.fx, dt);
 }
@@ -211,6 +262,8 @@ const canvas = document.getElementById('game');
 if (!(canvas instanceof HTMLCanvasElement)) throw new Error('missing #game canvas');
 const screen = createScreen(canvas);
 const input = new Input(canvas, screen.toLogical);
+// A touch only counts as a press when it is lifted, a click or a key when it goes down.
+for (const type of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(type, unlockAudio);
 
 // Each step takes the presses made since the previous step: on a fast screen, a frame with no
 // step keeps them for the next one, and none is read twice.

@@ -1,6 +1,7 @@
 import { parseProgress, serializeProgress, type Progress } from '../core/progress';
 
 const KEY = 'casse-cou:progress';
+const MUTED_KEY = 'casse-cou:muted';
 
 /** localStorage for now; on Android this is the spot to swap for Capacitor Preferences. */
 export function loadProgress(): Progress {
@@ -24,5 +25,21 @@ export function clearProgress(): void {
     localStorage.removeItem(KEY);
   } catch {
     // nothing to clear
+  }
+}
+
+export function loadMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveMuted(muted: boolean): void {
+  try {
+    localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
+  } catch {
+    // storage blocked: the choice lasts until the page closes
   }
 }
