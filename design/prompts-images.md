@@ -1,4 +1,4 @@
-# Prompts pour les images de Pigeon Vole !
+# Prompts pour les images de Put@#$ de pigeon
 
 Les prompts sont en anglais : les générateurs les comprennent mieux. Les explications sont en
 français.
@@ -393,6 +393,21 @@ A blank game shop card, straight front view, rectangular with rounded corners. T
 ```
 A single wide blank game button, straight front view, long rectangle with very rounded ends. Glossy golden yellow enamel surface with a soft highlight along the top, thin warm wooden rim. Symmetrical, plain smooth middle, game user interface element, completely blank. Centered, full object visible. Polished modern 2D cartoon style, smooth clean rounded shapes, crisp even dark brown outlines, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, bold simple shapes readable at small size. Plain flat white background, no ground shadow --ar 4:1 --style raw --no text, letters, numbers, shadow
 ```
+
+---
+
+## Étape 8 : le logo (`logo.png`)
+
+Le texte exact : **Put@#$ de pigeon**, sur deux lignes. Vérifie chaque caractère, surtout `@#$`, avant de
+garder une image. Le socle sombre d'un seul tenant derrière les lettres est important : il évite
+les trous blancs au détourage. Les lettres ne doivent pas être blanches. Le pigeon n'est pas dans
+le logo : il vole déjà en dessous, dans le jeu.
+
+```
+Cartoon video game logo, lettering only. The text reads exactly "Put@#$ de pigeon" on two lines: first line "Put@#$" very large, second line "de pigeon" smaller. Chunky bouncy hand-drawn bubble letters, slightly tilted and uneven, full of attitude. "Put" in glossy golden yellow, the three symbols "@", "#" and "$" in cherry red like a comic book swear word, "de pigeon" in pale blue-grey. All the letters sit on one single continuous thick dark brown backing shape with no holes and no gaps. A tiny backwards red cap hangs on the letter P and two small grey feathers stick out of the sides. Polished modern 2D cartoon style, smooth clean rounded shapes, smooth cel shading with soft gradients and gentle highlights, bright harmonious colors, appealing high-quality casual mobile game art, no paper or grainy texture, readable at small size. Centered, full logo visible. Plain flat white background, no ground shadow, no other text, no characters --ar 2:1 --style raw
+```
+
+Dans ChatGPT, retire les réglages de la fin (`--ar 2:1 --style raw`) et demande une image en format large.
 
 ---
 

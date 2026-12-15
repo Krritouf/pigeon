@@ -58,6 +58,7 @@ OBJETS = [
     ("panneau-fin", "ui-panneau", 0.8, 0.02, []),
     ("carte", "ui-carte", 0.46, 0.02, []),
     ("bouton", "ui-bouton", 0.28, 0.02, []),
+    ("logo", "ui-logo", 0.7, 0.02, []),
 ]
 # Les six médaillons de la planche d'icônes, de gauche à droite.
 ICONES = ["power", "gun", "helmet", "cape", "magnet", "glider"]

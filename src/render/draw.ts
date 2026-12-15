@@ -82,19 +82,19 @@ function drawTitle(ctx: CanvasRenderingContext2D, v: View): void {
   const img = loaded(`pigeon-${pose}`);
   if (img) {
     ctx.save();
-    ctx.translate(W / 2, 410 - Math.sin(swing) * 36);
+    ctx.translate(W / 2, 474 - Math.sin(swing) * 18);
+    ctx.scale(0.8, 0.8);
     ctx.rotate(-Math.cos(swing) * 0.22 - POSES[pose].tilt! * 0.5);
     ctx.drawImage(img, -POSES[pose].x, -POSES[pose].y);
     ctx.restore();
   }
 
-  ctx.save();
-  ctx.translate(W / 2, 130);
-  ctx.rotate(-0.04);
-  ctx.scale(1 + Math.sin(v.time * 3) * 0.015, 1 + Math.sin(v.time * 3) * 0.015);
-  text(ctx, 'PIGEON', 5, 0, 124, C.mustard, C.ink, 'right');
-  text(ctx, 'VOLE !', 45, 0, 124, C.white, C.ink, 'left');
-  ctx.restore();
+  const logo = loaded('ui-logo');
+  if (logo) {
+    const w = 620 * (1 + Math.sin(v.time * 3) * 0.015);
+    const h = (w * logo.naturalHeight) / logo.naturalWidth;
+    ctx.drawImage(logo, (W - w) / 2, 164 - h / 2, w, h);
+  }
 
   if (v.progress.record > 0) text(ctx, `Record : ${Math.floor(v.progress.record)} m`, 250, 654, 28, C.white, C.ink);
   button(ctx, PLAY_BUTTON, 'Jouer', 34, 'ui-bouton-rouge');

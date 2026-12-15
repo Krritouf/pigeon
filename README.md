@@ -1,4 +1,4 @@
-# Pigeon Vole !
+# Put@#$ de pigeon
 
 Un gros pigeon arrogant, casquette à l'envers et chaîne en or, se fait expédier à coups de batte,
 de sac à main ou de boule de démolition. Il rebondit, il gémit, il rapporte des sous, et on lui
