@@ -34,7 +34,7 @@ npm run build      # version de production dans dist/
 `?fresh=1` dans l'adresse ignore la sauvegarde.
 
 **En ligne :** chaque push sur `main` teste, construit et publie le jeu sur
-https://krritouf.github.io/daredevil/ (`.github/workflows/pages.yml`). Il faut l'activer une fois :
+https://krritouf.github.io/pigeon/ (`.github/workflows/pages.yml`). Il faut l'activer une fois :
 Settings > Pages > Source : « GitHub Actions ».
 
 | Dossier | Rôle |
