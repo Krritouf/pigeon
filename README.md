@@ -33,6 +33,10 @@ npm run build      # version de production dans dist/
 
 `?fresh=1` dans l'adresse ignore la sauvegarde.
 
+**En ligne :** chaque push sur `main` teste, construit et publie le jeu sur
+https://krritouf.github.io/daredevil/ (`.github/workflows/pages.yml`). Il faut l'activer une fois :
+Settings > Pages > Source : « GitHub Actions ».
+
 | Dossier | Rôle |
 |---------|------|
 | `src/core/` | La logique du jeu, sans DOM, sans dessin, sans son : réglages, lanceurs, physique, déroulé d'un essai, argent, marché, sauvegarde. Tout est testé. |
@@ -53,7 +57,7 @@ les flèches haut et bas pour viser. Le canon du prototype est retiré.
 
 **Les lanceurs :** batteur, golfeur, mamie, joueuse de tennis, hercule, catapulte et grue, du moins
 fort au plus fort. Sur l'écran de visée, le bandeau du bas permet de les choisir et de les acheter
-(ou les touches 1 à 7). Puissances et prix sont dans `src/core/tuning.ts`.
+(ou les touches 1 à 7) : un premier toucher montre le lanceur, un second l'achète. Puissances et prix sont dans `src/core/tuning.ts`.
 Chacun a sa particularité (tir plus haut, zone PARFAIT plus large…), décrite dans `src/core/catalog.ts`.
 
 **Les gadgets :** le bouton « Gadgets » (ou M), avant un lancer ou à la fin d'un essai, ouvre l'écran
