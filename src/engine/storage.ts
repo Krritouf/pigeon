@@ -1,5 +1,6 @@
 import { parseProgress, serializeProgress, type Progress } from '../core/progress';
 
+// The game's former name: changing these keys would lose the players' progress.
 const KEY = 'casse-cou:progress';
 const MUTED_KEY = 'casse-cou:muted';
 

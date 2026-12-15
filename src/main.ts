@@ -52,6 +52,8 @@ interface Game {
   armed: boolean;
   /** The gadget market is open, between two runs. */
   market: boolean;
+  /** The title screen is shown, once when the game opens. */
+  title: boolean;
   muted: boolean;
   /** Coins picked up in a row, and when the last one was. */
   coinStreak: number;
@@ -60,7 +62,7 @@ interface Game {
 
 const game: Game = (() => {
   const progress = params.get('fresh') === '1' ? freshProgress() : loadProgress();
-  return { progress, run: createRun(progress, tuning, newSeed()), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false, muted: loadMuted(), coinStreak: 0, coinAt: -9 };
+  return { progress, run: createRun(progress, tuning, newSeed()), cam: createCamera(), fx: createFx(), time: 0, endT: 0, armed: false, market: false, title: true, muted: loadMuted(), coinStreak: 0, coinAt: -9 };
 })();
 
 setMuted(game.muted);
@@ -220,6 +222,13 @@ function step(dt: number, frame: InputFrame): void {
     }
   }
 
+  if (game.title) {
+    if (f.taps.length > 0 || f.keys.has('Space') || f.keys.has('Enter')) {
+      game.title = false;
+      sounds.squawk(1);
+    }
+    return;
+  }
   if (game.market) {
     stepMarket(f);
     stepFx(game.fx, dt);

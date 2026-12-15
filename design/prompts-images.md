@@ -1,4 +1,4 @@
-# Prompts pour les images de Casse-Cou
+# Prompts pour les images de Pigeon Vole !
 
 Les prompts sont en anglais : les générateurs les comprennent mieux. Les explications sont en
 français.

@@ -46,12 +46,18 @@ export interface View {
   readonly time: number;
   /** The gadget market is open. */
   readonly market: boolean;
+  readonly title: boolean;
   readonly muted: boolean;
 }
 
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif';
 
 export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
+  if (v.title) {
+    drawTitle(ctx, v);
+    drawSoundButton(ctx, v.muted);
+    return;
+  }
   drawWorld(ctx, v);
   drawObjects(ctx, v);
   drawLauncher(ctx, v);
@@ -65,6 +71,33 @@ export function drawFrame(ctx: CanvasRenderingContext2D, v: View): void {
   }
   drawSoundButton(ctx, v.muted);
   if (v.fx.banner) text(ctx, v.fx.banner.text, W / 2, 200, 64, C.mustard, C.ink);
+}
+
+/** The pigeon flies along over the scenery, under the name of the game. */
+function drawTitle(ctx: CanvasRenderingContext2D, v: View): void {
+  drawWorld(ctx, { ...v, cam: { x: v.time * 14, scale: REST_SCALE } });
+
+  const swing = v.time * 1.8;
+  const pose = Math.cos(swing) > 0 ? 'vol-monte' : 'vol-descend';
+  const img = loaded(`pigeon-${pose}`);
+  if (img) {
+    ctx.save();
+    ctx.translate(W / 2, 410 - Math.sin(swing) * 36);
+    ctx.rotate(-Math.cos(swing) * 0.22 - POSES[pose].tilt! * 0.5);
+    ctx.drawImage(img, -POSES[pose].x, -POSES[pose].y);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(W / 2, 130);
+  ctx.rotate(-0.04);
+  ctx.scale(1 + Math.sin(v.time * 3) * 0.015, 1 + Math.sin(v.time * 3) * 0.015);
+  text(ctx, 'PIGEON', 5, 0, 124, C.mustard, C.ink, 'right');
+  text(ctx, 'VOLE !', 45, 0, 124, C.white, C.ink, 'left');
+  ctx.restore();
+
+  if (v.progress.record > 0) text(ctx, `Record : ${Math.floor(v.progress.record)} m`, 250, 654, 28, C.white, C.ink);
+  button(ctx, PLAY_BUTTON, 'Jouer', 34, C.cherry);
 }
 
 function drawSoundButton(ctx: CanvasRenderingContext2D, muted: boolean): void {

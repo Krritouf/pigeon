@@ -1,4 +1,4 @@
-# Casse-Cou
+# Pigeon Vole !
 
 Un gros pigeon arrogant, casquette à l'envers et chaîne en or, se fait expédier à coups de batte,
 de sac à main ou de boule de démolition. Il rebondit, il gémit, il rapporte des sous, et on lui
@@ -70,7 +70,8 @@ planeur, la fin d'essai avec gains et sauvegarde. Le pigeon, les lanceurs, les o
 `python design/art/detourer.py` (avec Pillow) les refait à partir des originaux de
 `design/art/brut/`.
 
-**Pas encore repris du prototype :** l'écran titre.
+**L'écran titre :** une touche, Espace ou Entrée lance la partie. Le jeu s'appelait « Casse-Cou » :
+le dossier, le prototype et les clés de sauvegarde gardent ce nom.
 
 ## Le prototype en bref
 
